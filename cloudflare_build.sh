@@ -16,3 +16,5 @@ flutter config --enable-web
 flutter create . --platforms=web --project-name chronodial
 flutter pub get
 flutter build web --release
+# Static pages served next to the app (privacy policy for the App Store).
+cp -R web_extra/. build/web/

@@ -86,3 +86,12 @@ On the web, browsers only allow audio after your first tap, so the very first cl
 English, Kurdish (Sorani), Kurdish (Kurmanji), Arabic, Persian, Turkish, Chinese (Simplified), Hindi, Spanish, French, Bengali, Portuguese, Russian, Urdu, Indonesian, German, Japanese, Korean, Vietnamese, Italian.
 
 Sorani, Arabic, Persian and Urdu switch the layout to right-to-left. Any missing key falls back to English. To fix a translation, edit the value in that language's file.
+
+## Accounts and the App Store
+
+Sign-in with Apple or Google is optional and backs up stats to Firebase (`lib/services/account_service.dart`). It stays switched off until `lib/firebase_options.dart` is filled in.
+
+The iOS project lives in `ios/` (bundle ID `com.sasankurd.chronodial`). **APP_STORE.md** has the full publishing checklist. GitHub Actions builds the app on macOS:
+
+- **iOS build check** compiles the iPhone app without signing.
+- **iOS release** signs it and uploads it to App Store Connect (needs the secrets in APP_STORE.md).
