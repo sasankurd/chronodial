@@ -16,7 +16,11 @@ flutter run
 
 Requirements: Flutter 3.27 or newer (the code uses `Color.withValues`).
 
-## View it on the web (Cloudflare Pages)
+## View it on the web (Cloudflare)
+
+**If you deployed it as a Worker** (a `workers.dev` address): `wrangler.jsonc` already points Cloudflare at `build/web`. In the Worker's **Settings → Build**, set the build command to `bash cloudflare_build.sh` and keep the deploy command `npx wrangler deploy`.
+
+**If you deployed it as Pages** (a `pages.dev` address):
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → pick this repository.
 2. Build settings:

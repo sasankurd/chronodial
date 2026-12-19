@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets config.
+// Build command (Cloudflare dashboard): bash cloudflare_build.sh
+// Deploy command: npx wrangler deploy
+{
+  "name": "chronodial",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build/web",
+    "not_found_handling": "single-page-application"
+  }
+}
