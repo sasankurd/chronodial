@@ -903,6 +903,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               numerals: v.numerals,
               semanticLabel: '${_mode.config.label} dial',
               semanticValue: v.readout,
+              valueFormatter: _mode == TimerMode.interval && _param == IntervalParam.rounds
+                  ? (value) => '$value rounds'
+                  : formatClock,
               child: _DialReadout(
                 size: size,
                 accent: accent,

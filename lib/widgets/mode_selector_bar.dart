@@ -19,7 +19,7 @@ class ModeSelectorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modes = TimerMode.values;
+    const modes = TimerMode.values;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(

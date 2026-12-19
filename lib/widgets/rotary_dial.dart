@@ -108,6 +108,7 @@ class RotaryDial extends StatefulWidget {
     this.numerals = const [],
     this.semanticLabel,
     this.semanticValue,
+    this.valueFormatter,
     this.child,
   });
 
@@ -138,6 +139,10 @@ class RotaryDial extends StatefulWidget {
   final List<String> numerals;
   final String? semanticLabel;
   final String? semanticValue;
+
+  /// Formats a dial value for screen readers (used for the value it would
+  /// change to on increase/decrease). Defaults to the raw number.
+  final String Function(int value)? valueFormatter;
 
   /// Usually the central readout.
   final Widget? child;
@@ -226,15 +231,28 @@ class _RotaryDialState extends State<RotaryDial> {
     }
   }
 
+  String _format(int v) => widget.valueFormatter?.call(v) ?? '$v';
+
+  int _stepped(int direction) => (widget.value + direction * widget.step)
+      .clamp(widget.minValue, widget.maxValue)
+      .toInt();
+
   @override
   Widget build(BuildContext context) {
     final interactive = _interactive;
+    final canIncrease = interactive && _stepped(1) != widget.value;
+    final canDecrease = interactive && _stepped(-1) != widget.value;
+    // Flutter requires a value plus increased/decreased values whenever the
+    // node offers increase/decrease actions.
+    final value = interactive ? _format(widget.value) : widget.semanticValue;
     return Semantics(
       slider: interactive,
       label: widget.semanticLabel,
-      value: widget.semanticValue,
-      onIncrease: interactive ? () => _nudge(1) : null,
-      onDecrease: interactive ? () => _nudge(-1) : null,
+      value: value,
+      increasedValue: canIncrease ? _format(_stepped(1)) : null,
+      decreasedValue: canDecrease ? _format(_stepped(-1)) : null,
+      onIncrease: canIncrease ? () => _nudge(1) : null,
+      onDecrease: canDecrease ? () => _nudge(-1) : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onPanStart: interactive ? _onPanStart : null,
