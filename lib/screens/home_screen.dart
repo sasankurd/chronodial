@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../models/clock_face.dart';
 import '../models/hardware_skin.dart';
 import '../models/timer_mode.dart';
 import '../services/ambient_audio_service.dart';
@@ -14,6 +16,7 @@ import '../widgets/dial_faces.dart';
 import '../widgets/mode_selector_bar.dart';
 import '../widgets/rotary_dial.dart';
 import 'stats_screen.dart';
+import 'theme_sheet.dart';
 
 const List<String> kIntents = ['Code', 'Study', 'Read', 'Train', 'Write'];
 
@@ -24,6 +27,8 @@ const double _kFlowBreakRatio = 0.2;
 enum FlowPhase { idle, flowing, paused, earned, breaking }
 
 enum IntervalParam { work, rest, rounds }
+
+enum GamePhase { ready, running, result }
 
 enum IntervalPhase { work, rest }
 
@@ -86,6 +91,7 @@ class _DialView {
     this.numerals = const [],
     this.dots = 0,
     this.filled = 0,
+    this.marker,
   });
 
   final double progress;
@@ -103,6 +109,7 @@ class _DialView {
   final List<String> numerals;
   final int dots;
   final int filled;
+  final double? marker;
 }
 
 String formatClock(int totalSeconds) {
@@ -164,6 +171,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   // ---- Desk Clock --------------------------------------------------------
   bool _clockDim = false;
+  ClockFace _clockFace = ClockFace.classic;
+
+  // ---- Blind Stop game ---------------------------------------------------
+  int _gameTarget = 10;
+  GameDifficulty _gameDifficulty = GameDifficulty.hidden;
+  GamePhase _gamePhase = GamePhase.ready;
+  double _gameResult = 0;
+  bool _gameNewBest = false;
+  int? _gameBestMs;
 
   Duration get _elapsed {
     final started = _runStartedAt;
@@ -183,6 +199,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _mode = TimerModeX.fromName(widget.storage.lastMode);
     _skin = HardwareSkinX.fromName(widget.storage.lastSkin);
     _intentIndex = widget.storage.lastIntent.clamp(0, kIntents.length - 1).toInt();
+    _clockFace = ClockFace.fromName(widget.storage.clockFace);
+    _gameDifficulty = GameDifficulty.fromName(widget.storage.gameDifficulty);
+    _gameTarget = widget.storage.gameTarget.clamp(1, 60).toInt();
+    _gameBestMs = widget.storage.gameBestErrorMs;
 
     _ticker = createTicker(_onTick);
     _flash = AnimationController(
@@ -322,8 +342,33 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         }
       case TimerMode.deskClock:
         break;
+      case TimerMode.game:
+        // Auto-stop if the player waits far past the target.
+        if (e > _gameTarget * 2 + 10) _finishGame();
     }
     _syncTicker();
+  }
+
+  void _finishGame() {
+    final result = _elapsedSeconds;
+    _clearClock();
+    _gameResult = result;
+    _gamePhase = GamePhase.result;
+    final errorMs = ((result - _gameTarget).abs() * 1000).round();
+    if (errorMs <= 50) {
+      HapticService.completion();
+    } else {
+      HapticService.modeSwitch();
+    }
+    _flashRing();
+    _syncTicker();
+    widget.storage.recordGame(errorMs).then((isBest) {
+      if (!mounted) return;
+      setState(() {
+        _gameNewBest = isBest;
+        _gameBestMs = widget.storage.gameBestErrorMs;
+      });
+    });
   }
 
   void _completeDeepPhase() {
@@ -412,6 +457,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _round = 1;
     _intervalPhase = IntervalPhase.work;
     _lastBreathIndex = -1;
+    _gamePhase = GamePhase.ready;
+    _gameNewBest = false;
   }
 
   Future<void> _setWakelock(bool on) async {
@@ -476,6 +523,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       case TimerMode.deskClock:
         _clockDim = !_clockDim;
         HapticService.tap();
+      case TimerMode.game:
+        if (_gamePhase == GamePhase.running) {
+          _finishGame();
+        } else {
+          _gamePhase = GamePhase.running;
+          _gameNewBest = false;
+          _clearClock();
+          _start();
+        }
       case TimerMode.breathwork:
         if (_running) {
           _pause();
@@ -500,6 +556,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       _isBreak ||
       _flowPhase != FlowPhase.idle ||
       _round > 1 ||
+      _gamePhase != GamePhase.ready ||
       (_mode == TimerMode.deepWork && _cycle > 0);
 
   void _onReset() {
@@ -542,6 +599,31 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     HapticService.tap();
     _syncTicker();
     setState(() {});
+  }
+
+  void _openTheme(Color accent) {
+    HapticService.tap();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      builder: (_) => ThemeSheet(accent: accent, onSelected: _setTheme),
+    );
+  }
+
+  void _setTheme(ChronoTheme theme) {
+    if (theme == ChronoColors.theme) return;
+    ChronoColors.apply(theme);
+    widget.storage.setLastTheme(theme.name);
+    HapticService.tap();
+    setState(() {});
+  }
+
+  void _setClockFace(ClockFace face) {
+    if (face == _clockFace) return;
+    setState(() => _clockFace = face);
+    widget.storage.setClockFace(face.name);
+    HapticService.tap();
   }
 
   void _openStats() {
@@ -714,6 +796,77 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             numerals: cfg.numerals,
           );
         }
+      case TimerMode.game:
+        {
+          final target = _gameTarget;
+          final perTurn = cfg.secondsPerTurn;
+          final best = _gameBestMs;
+          final bestText =
+              best == null ? 'NO BEST YET' : 'BEST ±${(best / 1000).toStringAsFixed(2)}s';
+          String secs(double v) => v.toStringAsFixed(2).padLeft(5, '0');
+          switch (_gamePhase) {
+            case GamePhase.ready:
+              return _DialView(
+                progress: target / perTurn,
+                caption: 'TARGET',
+                readout: secs(target.toDouble()),
+                sub: bestText,
+                interactive: true,
+                value: target,
+                min: cfg.minSeconds,
+                max: cfg.maxSeconds,
+                step: cfg.stepSeconds,
+                perTurn: perTurn,
+                ticks: cfg.tickCount,
+                majorEvery: cfg.majorTickEvery,
+                numerals: cfg.numerals,
+              );
+            case GamePhase.running:
+              {
+                final visible = e < _gameDifficulty.visibleSeconds;
+                final blind = _gameDifficulty == GameDifficulty.blind;
+                return _DialView(
+                  progress: visible ? e / perTurn : 0,
+                  caption: 'STOP AT ${secs(target.toDouble())}',
+                  readout: visible ? secs(e) : '??.??',
+                  sub: switch (_gameDifficulty) {
+                    GameDifficulty.glimpse => visible ? 'FEEL THE PACE' : 'NOW HIDDEN',
+                    GameDifficulty.hidden => 'RUNNING',
+                    GameDifficulty.blind => 'TRUST YOUR GUT',
+                  },
+                  ticks: cfg.tickCount,
+                  majorEvery: cfg.majorTickEvery,
+                  numerals: cfg.numerals,
+                  marker: blind ? null : target / perTurn,
+                );
+              }
+            case GamePhase.result:
+              {
+                final diff = _gameResult - target;
+                final err = diff.abs();
+                final rating = err <= 0.05
+                    ? 'PERFECT'
+                    : err <= 0.15
+                        ? 'GREAT'
+                        : err <= 0.4
+                            ? 'GOOD'
+                            : err <= 1.0
+                                ? 'CLOSE'
+                                : 'MISS';
+                final sign = diff >= 0 ? '+' : '-';
+                return _DialView(
+                  progress: _gameResult / perTurn,
+                  caption: _gameNewBest ? '$rating · NEW BEST' : rating,
+                  readout: secs(_gameResult),
+                  sub: '$sign${err.toStringAsFixed(2)}s  ·  $bestText',
+                  ticks: cfg.tickCount,
+                  majorEvery: cfg.majorTickEvery,
+                  numerals: cfg.numerals,
+                  marker: target / perTurn,
+                );
+              }
+          }
+        }
       case TimerMode.breathwork:
       case TimerMode.deskClock:
         return const _DialView(progress: 0, caption: '', readout: '', sub: '');
@@ -736,6 +889,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             case IntervalParam.rounds:
               _rounds = value;
           }
+        case TimerMode.game:
+          _gameTarget = value;
+          widget.storage.setGameTarget(value);
         case TimerMode.flowtime:
         case TimerMode.breathwork:
         case TimerMode.deskClock:
@@ -756,9 +912,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeOutCubic,
       builder: (context, color, _) {
-        final accent = color ?? cfg.accent;
-        return Scaffold(
-          body: SafeArea(
+        final accent = ChronoColors.accent(color ?? cfg.accent);
+        final light = ChronoColors.palette.isLight;
+        final overlay = (light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light).copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: ChronoColors.background,
+        );
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlay,
+          child: Scaffold(
+          backgroundColor: ChronoColors.background,
+          // Rebuild every descendant when the theme changes; timer state
+          // lives in this State object, above the key, so it survives.
+          body: KeyedSubtree(
+            key: ValueKey(ChronoColors.theme),
+            child: SafeArea(
             child: _burnInShift(
               Column(
                 children: [
@@ -767,6 +935,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     skinName: _skin.style.shortName,
                     accent: accent,
                     onSkin: _cycleSkin,
+                    onTheme: () => _openTheme(accent),
                     onStats: _openStats,
                   ),
                   const SizedBox(height: 10),
@@ -812,6 +981,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ],
               ),
             ),
+          ),
+          ),
           ),
         );
       },
@@ -863,23 +1034,55 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           );
         }
       case TimerMode.deskClock:
-        return AnimatedOpacity(
-          opacity: _clockDim ? 0.38 : 0.85,
-          duration: const Duration(milliseconds: 600),
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: AnalogClockPainter(
-                time: DateTime.now(),
-                style: style,
-                accent: accent,
+        {
+          final now = DateTime.now();
+          final Widget face = switch (_clockFace) {
+            ClockFace.classic => CustomPaint(
+                painter: AnalogClockPainter(time: now, style: style, accent: accent),
               ),
-            ),
-          ),
-        );
+            ClockFace.oldMoney => CustomPaint(painter: OldMoneyClockPainter(time: now)),
+            ClockFace.digital => CustomPaint(
+                painter: DigitalClockPainter(time: now, accent: accent),
+                child: Center(
+                  child: SizedBox(
+                    width: size * 0.56,
+                    child: FittedBox(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FlipClockReadout(
+                            time: now,
+                            accent: accent,
+                            use24h: MediaQuery.alwaysUse24HourFormatOf(context),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            now.second.toString().padLeft(2, '0'),
+                            style: ChronoType.readout.copyWith(
+                              fontSize: 24,
+                              color: accent,
+                              letterSpacing: 0,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          };
+          return AnimatedOpacity(
+            opacity: _clockDim ? 0.38 : 0.9,
+            duration: const Duration(milliseconds: 600),
+            child: RepaintBoundary(child: face),
+          );
+        }
       case TimerMode.deepWork:
       case TimerMode.flowtime:
       case TimerMode.interval:
       case TimerMode.sleepMixer:
+      case TimerMode.game:
         {
           final v = _dialView();
           return AnimatedBuilder(
@@ -901,11 +1104,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               cycleFilled: v.filled,
               flash: _flash.value,
               numerals: v.numerals,
+              marker: v.marker,
               semanticLabel: '${_mode.config.label} dial',
               semanticValue: v.readout,
-              valueFormatter: _mode == TimerMode.interval && _param == IntervalParam.rounds
-                  ? (value) => '$value rounds'
-                  : formatClock,
+              valueFormatter: _mode == TimerMode.game
+                  ? (value) => '$value seconds'
+                  : _mode == TimerMode.interval && _param == IntervalParam.rounds
+                      ? (value) => '$value rounds'
+                      : formatClock,
               child: _DialReadout(
                 size: size,
                 accent: accent,
@@ -1034,20 +1240,67 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
             'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
           ];
-          return AnimatedOpacity(
-            opacity: _clockDim ? 0.4 : 0.9,
-            duration: const Duration(milliseconds: 600),
-            child: Column(
-              children: [
-                FlipClockReadout(
-                  time: now,
-                  accent: accent,
-                  use24h: MediaQuery.alwaysUse24HourFormatOf(context),
-                ),
-                const SizedBox(height: 10),
-                Text(
+          return Column(
+            children: [
+              Row(
+                children: [
+                  for (final f in ClockFace.values) ...[
+                    if (f != ClockFace.values.first) const SizedBox(width: 8),
+                    Expanded(
+                      child: _Pill(
+                        label: f.shortLabel,
+                        accent: accent,
+                        selected: _clockFace == f,
+                        onTap: () => _setClockFace(f),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+              AnimatedOpacity(
+                opacity: _clockDim ? 0.4 : 0.9,
+                duration: const Duration(milliseconds: 600),
+                child: Text(
                   '${days[now.weekday - 1]}  ${now.day}  ${months[now.month - 1]}',
                   style: ChronoType.caption,
+                ),
+              ),
+            ],
+          );
+        }
+      case TimerMode.game:
+        {
+          final locked = _gamePhase == GamePhase.running;
+          return Opacity(
+            opacity: locked ? 0.5 : 1.0,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    for (final d in GameDifficulty.values) ...[
+                      if (d != GameDifficulty.values.first) const SizedBox(width: 8),
+                      Expanded(
+                        child: _Pill(
+                          label: d.label,
+                          accent: accent,
+                          selected: _gameDifficulty == d,
+                          onTap: () {
+                            if (locked || _gameDifficulty == d) return;
+                            setState(() => _gameDifficulty = d);
+                            widget.storage.setGameDifficulty(d.name);
+                            HapticService.tap();
+                          },
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Turn the dial to pick a target. Stop as close to it as you can.',
+                  textAlign: TextAlign.center,
+                  style: ChronoType.caption.copyWith(fontSize: 9.5, letterSpacing: 0.8),
                 ),
               ],
             ),
@@ -1068,7 +1321,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
     final IconData primaryIcon;
     final String primaryLabel;
-    if (_mode == TimerMode.flowtime && _flowPhase == FlowPhase.earned) {
+    if (_mode == TimerMode.game) {
+      final running = _gamePhase == GamePhase.running;
+      primaryIcon = running ? Icons.stop_rounded : Icons.play_arrow_rounded;
+      primaryLabel = running
+          ? 'Stop now'
+          : (_gamePhase == GamePhase.result ? 'Play again' : 'Start round');
+    } else if (_mode == TimerMode.flowtime && _flowPhase == FlowPhase.earned) {
       primaryIcon = Icons.coffee_rounded;
       primaryLabel = 'Start break';
     } else if (_running) {
@@ -1131,6 +1390,7 @@ class _Header extends StatelessWidget {
     required this.skinName,
     required this.accent,
     required this.onSkin,
+    required this.onTheme,
     required this.onStats,
   });
 
@@ -1138,6 +1398,7 @@ class _Header extends StatelessWidget {
   final String skinName;
   final Color accent;
   final VoidCallback onSkin;
+  final VoidCallback onTheme;
   final VoidCallback onStats;
 
   @override
@@ -1186,7 +1447,7 @@ class _Header extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.blur_circular, size: 16, color: ChronoColors.textSecondary),
+                    Icon(Icons.blur_circular, size: 16, color: ChronoColors.textSecondary),
                     const SizedBox(width: 6),
                     ExcludeSemantics(
                       child: Text(
@@ -1201,9 +1462,14 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           IconButton(
+            onPressed: onTheme,
+            tooltip: 'Theme',
+            icon: Icon(Icons.palette_outlined, color: ChronoColors.textSecondary, size: 20),
+          ),
+          IconButton(
             onPressed: onStats,
             tooltip: 'Stats',
-            icon: const Icon(Icons.grid_view_rounded, color: ChronoColors.textSecondary, size: 20),
+            icon: Icon(Icons.grid_view_rounded, color: ChronoColors.textSecondary, size: 20),
           ),
         ],
       ),
@@ -1549,9 +1815,9 @@ class _PrimaryButton extends StatelessWidget {
           height: 76,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const RadialGradient(
-              center: Alignment(-0.3, -0.4),
-              colors: [Color(0xFF26262D), Color(0xFF141418)],
+            gradient: RadialGradient(
+              center: const Alignment(-0.3, -0.4),
+              colors: [ChronoColors.surfaceHigh, ChronoColors.surface],
             ),
             border: Border.all(color: accent.withValues(alpha: 0.8), width: 1.5),
             boxShadow: [
@@ -1559,7 +1825,11 @@ class _PrimaryButton extends StatelessWidget {
                 color: accent.withValues(alpha: glowing ? 0.35 : 0.12),
                 blurRadius: glowing ? 24 : 12,
               ),
-              const BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 4)),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: ChronoColors.palette.shadowAlpha * 0.8),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
           child: AnimatedSwitcher(

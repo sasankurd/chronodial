@@ -11,15 +11,10 @@ Future<void> main() async {
   // The instrument is designed for a single portrait composition.
   await SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: ChronoColors.background,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
 
   final storage = await StorageService.init();
+  ChronoColors.apply(ChronoThemeX.fromName(storage.lastTheme));
+
   runApp(ChronoDialApp(storage: storage));
 }
 
@@ -30,14 +25,20 @@ class ChronoDialApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = buildChronoTheme();
-    return MaterialApp(
-      title: 'ChronoDial',
-      debugShowCheckedModeBanner: false,
-      theme: theme,
-      darkTheme: theme,
-      themeMode: ThemeMode.dark,
-      home: HomeScreen(storage: storage),
+    return ValueListenableBuilder<ChronoTheme>(
+      valueListenable: ChronoColors.notifier,
+      builder: (context, _, child) {
+        final theme = buildChronoTheme();
+        return MaterialApp(
+          title: 'ChronoDial',
+          debugShowCheckedModeBanner: false,
+          theme: theme,
+          darkTheme: theme,
+          themeMode: ChronoColors.palette.isLight ? ThemeMode.light : ThemeMode.dark,
+          home: child,
+        );
+      },
+      child: HomeScreen(storage: storage),
     );
   }
 }

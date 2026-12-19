@@ -29,13 +29,14 @@ void paintBezel(Canvas canvas, DialGeometry g) {
   final c = g.center;
   final r = g.radius;
   final rect = Rect.fromCircle(center: c, radius: r);
+  final p = ChronoColors.palette;
 
   // Drop shadow so the instrument floats off the matte background.
   canvas.drawCircle(
     c.translate(0, r * 0.03),
     r * 0.97,
     Paint()
-      ..color = Colors.black.withValues(alpha: 0.65)
+      ..color = Colors.black.withValues(alpha: p.shadowAlpha)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.06),
   );
 
@@ -44,11 +45,11 @@ void paintBezel(Canvas canvas, DialGeometry g) {
     c,
     r,
     Paint()
-      ..shader = const RadialGradient(
-        center: Alignment(-0.3, -0.4),
+      ..shader = RadialGradient(
+        center: const Alignment(-0.3, -0.4),
         radius: 1.1,
-        colors: [Color(0xFF1D1D23), Color(0xFF111115), Color(0xFF0B0B0D)],
-        stops: [0.0, 0.6, 1.0],
+        colors: p.face,
+        stops: const [0.0, 0.6, 1.0],
       ).createShader(rect),
   );
 
@@ -59,14 +60,8 @@ void paintBezel(Canvas canvas, DialGeometry g) {
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
-      ..shader = const SweepGradient(
-        colors: [
-          Color(0xFF55555F),
-          Color(0xFF1E1E24),
-          Color(0xFF6A6A74),
-          Color(0xFF1E1E24),
-          Color(0xFF55555F),
-        ],
+      ..shader = SweepGradient(
+        colors: [p.rimLight, p.rimDark, p.rimLight, p.rimDark, p.rimLight],
       ).createShader(rect),
   );
 
@@ -109,6 +104,7 @@ class RotaryDial extends StatefulWidget {
     this.semanticLabel,
     this.semanticValue,
     this.valueFormatter,
+    this.marker,
     this.child,
   });
 
@@ -143,6 +139,9 @@ class RotaryDial extends StatefulWidget {
   /// Formats a dial value for screen readers (used for the value it would
   /// change to on increase/decrease). Defaults to the raw number.
   final String Function(int value)? valueFormatter;
+
+  /// Optional target position (in turns) drawn as a marker outside the arc.
+  final double? marker;
 
   /// Usually the central readout.
   final Widget? child;
@@ -272,6 +271,7 @@ class _RotaryDialState extends State<RotaryDial> {
               cycleFilled: widget.cycleFilled,
               flash: widget.flash,
               active: _dragging,
+              marker: widget.marker,
             ),
             child: Center(child: widget.child),
           ),
@@ -295,6 +295,7 @@ class DialPainter extends CustomPainter {
     required this.cycleFilled,
     required this.flash,
     required this.active,
+    this.marker,
   });
 
   final SkinStyle style;
@@ -307,6 +308,7 @@ class DialPainter extends CustomPainter {
   final int cycleFilled;
   final double flash;
   final bool active;
+  final double? marker;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -327,7 +329,7 @@ class DialPainter extends CustomPainter {
       final dir = Offset(math.cos(a), math.sin(a));
       final len = r * (major ? style.majorTickLength : style.minorTickLength);
 
-      var color = major ? style.majorTickColor : style.minorTickColor;
+      var color = ChronoColors.ink(major ? style.majorTickColor : style.minorTickColor);
       if (lit > 0 && i / tickCount < lit) {
         color = Color.lerp(color, accent, 0.8)!;
       }
@@ -351,7 +353,7 @@ class DialPainter extends CustomPainter {
         text: TextSpan(
           text: numerals[i],
           style: TextStyle(
-            color: style.numeralColor,
+            color: ChronoColors.ink(style.numeralColor),
             fontSize: r * 0.062,
             fontWeight: style.numeralWeight,
             fontFeatures: ChronoType.tabular,
@@ -418,7 +420,7 @@ class DialPainter extends CustomPainter {
       c.translate(0, kr * 0.04),
       kr,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.55)
+        ..color = Colors.black.withValues(alpha: ChronoColors.palette.shadowAlpha * 0.9)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, kr * 0.08),
     );
     // Anisotropic metal: rotating the sweep makes the knob visibly turn.
@@ -427,13 +429,7 @@ class DialPainter extends CustomPainter {
       kr,
       Paint()
         ..shader = SweepGradient(
-          colors: const [
-            Color(0xFF2A2A31),
-            Color(0xFF16161A),
-            Color(0xFF2E2E36),
-            Color(0xFF141418),
-            Color(0xFF2A2A31),
-          ],
+          colors: ChronoColors.palette.knob,
           transform: GradientRotation(knobAngle),
         ).createShader(knobRect),
     );
@@ -442,9 +438,13 @@ class DialPainter extends CustomPainter {
       c,
       kr,
       Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xF00C0C0F), Color(0xB00F0F12), Color(0x00000000)],
-          stops: [0.0, 0.62, 1.0],
+        ..shader = RadialGradient(
+          colors: [
+            ChronoColors.palette.knobCenter.withValues(alpha: 0.94),
+            ChronoColors.palette.knobCenter.withValues(alpha: 0.69),
+            ChronoColors.palette.knobCenter.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.62, 1.0],
         ).createShader(knobRect),
     );
     canvas.drawCircle(
@@ -460,7 +460,8 @@ class DialPainter extends CustomPainter {
     if (style.knurlCount > 0) {
       final knurl = Paint()
         ..strokeWidth = 1 * k
-        ..color = Colors.white.withValues(alpha: active ? 0.12 : 0.07);
+        ..color = (ChronoColors.palette.isLight ? Colors.black : Colors.white)
+            .withValues(alpha: active ? 0.12 : 0.07);
       for (var i = 0; i < style.knurlCount; i++) {
         final a = knobAngle - math.pi / 2 + i * 2 * math.pi / style.knurlCount;
         final dir = Offset(math.cos(a), math.sin(a));
@@ -560,10 +561,34 @@ class DialPainter extends CustomPainter {
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1
-              ..color = const Color(0xFF3A3A44),
+              ..color = ChronoColors.palette.dotEmpty,
           );
         }
       }
+    }
+
+    // ---- Target marker ---------------------------------------------------
+    final m = marker;
+    if (m != null) {
+      final a = -math.pi / 2 + (m % 1.0) * 2 * math.pi;
+      final d = Offset(math.cos(a), math.sin(a));
+      final pos = c + d * (g.arcRadius + math.max(arcW, 3.0 * k) * 2.2);
+      canvas.drawCircle(
+        pos,
+        5 * k,
+        Paint()
+          ..color = accent.withValues(alpha: 0.4)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * k),
+      );
+      canvas.drawCircle(pos, 3.2 * k, Paint()..color = ChronoColors.textPrimary);
+      canvas.drawCircle(
+        pos,
+        3.2 * k,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = accent,
+      );
     }
 
     // ---- Phase flash -----------------------------------------------------
@@ -599,5 +624,6 @@ class DialPainter extends CustomPainter {
       old.cycleFilled != cycleFilled ||
       old.flash != flash ||
       old.active != active ||
+      old.marker != marker ||
       !listEquals(old.numerals, numerals);
 }

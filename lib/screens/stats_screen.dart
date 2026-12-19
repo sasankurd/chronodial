@@ -87,13 +87,13 @@ class StatsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 26),
-                const Text('LAST 12 WEEKS', style: ChronoType.caption),
+                Text('LAST 12 WEEKS', style: ChronoType.caption),
                 const SizedBox(height: 12),
                 _FocusHeatmap(daily: storage.dailySeconds, accent: accent, weeks: 12),
                 const SizedBox(height: 10),
                 _Legend(accent: accent),
                 const SizedBox(height: 26),
-                const Text('BY INTENT', style: ChronoType.caption),
+                Text('BY INTENT', style: ChronoType.caption),
                 const SizedBox(height: 12),
                 if (intents.isEmpty)
                   Text(
@@ -163,7 +163,7 @@ class _StatTile extends StatelessWidget {
 
 Color _heatColor(int seconds, Color accent) {
   final minutes = seconds / 60;
-  if (minutes <= 0) return const Color(0xFF1C1C22);
+  if (minutes <= 0) return ChronoColors.hairlineSoft;
   if (minutes < 25) return accent.withValues(alpha: 0.25);
   if (minutes < 60) return accent.withValues(alpha: 0.45);
   if (minutes < 120) return accent.withValues(alpha: 0.7);

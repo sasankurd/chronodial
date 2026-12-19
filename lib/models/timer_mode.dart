@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// The six instruments ChronoDial can become.
-enum TimerMode { deepWork, flowtime, interval, breathwork, sleepMixer, deskClock }
+/// The seven instruments ChronoDial can become.
+enum TimerMode { deepWork, flowtime, interval, breathwork, sleepMixer, deskClock, game }
 
 /// Static configuration for a mode. All durations are in whole seconds.
 @immutable
@@ -149,6 +149,21 @@ extension TimerModeX on TimerMode {
             cycleDots: 0,
             dialAdjustable: false,
             numerals: [],
+          ),
+        TimerMode.game => const TimerModeConfig(
+            label: 'Blind Stop',
+            shortLabel: 'GAME',
+            accent: Color(0xFFFFD60A),
+            tickCount: 60,
+            majorTickEvery: 5,
+            defaultSeconds: 10,
+            minSeconds: 1,
+            maxSeconds: 60,
+            stepSeconds: 1,
+            secondsPerTurn: 60,
+            cycleDots: 0,
+            dialAdjustable: true,
+            numerals: ['0', '15', '30', '45'],
           ),
       };
 

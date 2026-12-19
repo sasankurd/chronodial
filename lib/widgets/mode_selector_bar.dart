@@ -106,8 +106,8 @@ class _Segment extends StatelessWidget {
           child: AnimatedDefaultTextStyle(
             duration: const Duration(milliseconds: 250),
             style: ChronoType.caption.copyWith(
-              fontSize: 9.5,
-              letterSpacing: 1.4,
+              fontSize: 9,
+              letterSpacing: 0.8,
               color: selected ? accent : ChronoColors.textSecondary,
             ),
             child: ExcludeSemantics(child: Text(cfg.shortLabel, maxLines: 1)),

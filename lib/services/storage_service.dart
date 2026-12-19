@@ -18,6 +18,12 @@ class StorageService {
   static const _kDaily = 'daily_focus_seconds';
   static const _kIntents = 'intent_focus_seconds';
   static const _kSessions = 'session_count';
+  static const _kTheme = 'theme';
+  static const _kClockFace = 'clock_face';
+  static const _kGameDifficulty = 'game_difficulty';
+  static const _kGameTarget = 'game_target';
+  static const _kGameBestMs = 'game_best_error_ms';
+  static const _kGamesPlayed = 'games_played';
 
   /// Days of history kept for the heatmap.
   static const int historyDays = 400;
@@ -35,6 +41,36 @@ class StorageService {
 
   int get lastIntent => _prefs.getInt(_kLastIntent) ?? 0;
   Future<void> setLastIntent(int value) => _prefs.setInt(_kLastIntent, value);
+
+  String? get lastTheme => _prefs.getString(_kTheme);
+  Future<void> setLastTheme(String value) => _prefs.setString(_kTheme, value);
+
+  String? get clockFace => _prefs.getString(_kClockFace);
+  Future<void> setClockFace(String value) => _prefs.setString(_kClockFace, value);
+
+  // ---- Blind Stop game ----------------------------------------------------
+
+  String? get gameDifficulty => _prefs.getString(_kGameDifficulty);
+  Future<void> setGameDifficulty(String value) => _prefs.setString(_kGameDifficulty, value);
+
+  int get gameTarget => _prefs.getInt(_kGameTarget) ?? 10;
+  Future<void> setGameTarget(int value) => _prefs.setInt(_kGameTarget, value);
+
+  /// Smallest miss ever, in milliseconds, or null if no game played yet.
+  int? get gameBestErrorMs => _prefs.getInt(_kGameBestMs);
+
+  int get gamesPlayed => _prefs.getInt(_kGamesPlayed) ?? 0;
+
+  /// Records a round. Returns true if it set a new best.
+  Future<bool> recordGame(int errorMs) async {
+    final best = gameBestErrorMs;
+    final isBest = best == null || errorMs < best;
+    await Future.wait([
+      _prefs.setInt(_kGamesPlayed, gamesPlayed + 1),
+      if (isBest) _prefs.setInt(_kGameBestMs, errorMs),
+    ]);
+    return isBest;
+  }
 
   // ---- Focus stats --------------------------------------------------------
 
