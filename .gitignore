@@ -11,7 +11,6 @@ pubspec.lock.bak
 # Flutter SDK cloned by the Cloudflare build
 /flutter/
 # Generated platform folders (recreated by `flutter create`)
-/android/
 /web/
 /linux/
 /macos/
