@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../services/account_service.dart';
 import '../services/haptic_service.dart';
 import '../services/sound_service.dart';
 import '../services/storage_service.dart';
 import '../theme/chrono_theme.dart';
+import '../widgets/account_section.dart';
 
 /// Settings: theme, language and haptics. Every choice applies instantly
 /// and is saved on the device.
@@ -98,6 +100,12 @@ class _SettingsSheetState extends State<SettingsSheet> {
                   L.t('settings.title'),
                   style: ChronoType.label.copyWith(fontSize: 20, fontWeight: FontWeight.w300),
                 ),
+
+                // ---- Account ----------------------------------------------
+                const SizedBox(height: 24),
+                _SectionLabel(L.t('account.label')),
+                const SizedBox(height: 10),
+                AccountSection(account: AccountService.instance, accent: widget.accent),
 
                 // ---- Theme ------------------------------------------------
                 const SizedBox(height: 24),

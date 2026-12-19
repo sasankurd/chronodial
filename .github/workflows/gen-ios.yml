@@ -3,6 +3,9 @@ name: Generate iOS project (one-off)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   gen:
     runs-on: ubuntu-latest
@@ -12,8 +15,10 @@ jobs:
         with:
           channel: stable
       - run: flutter create . --platforms=ios --org com.sasankurd --project-name chronodial
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-project
-          path: ios
-          include-hidden-files: true
+      - name: Commit the generated ios/ folder
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios
+          git commit -m "Add generated iOS project (com.sasankurd.chronodial)" || echo "nothing to commit"
+          git push

@@ -21,6 +21,16 @@ dependencies:
   # Works on Android, iOS and web.
   audioplayers: ^6.1.0
 
+  # Optional sign-in (Apple, Google) and stats backup via Firebase.
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.2
+
+  # Opens the privacy policy.
+  url_launcher: ^6.3.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

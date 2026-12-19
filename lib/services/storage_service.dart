@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Local-only persistence. Nothing leaves the device.
@@ -22,6 +23,7 @@ class StorageService {
   static const _kLanguage = 'language';
   static const _kHaptics = 'haptics_enabled';
   static const _kSounds = 'sounds_enabled';
+  static const _kLastSync = 'last_sync_ms';
   static const _kClockFace = 'clock_face';
   static const _kGameDifficulty = 'game_difficulty';
   static const _kGameTarget = 'game_target';
@@ -33,6 +35,69 @@ class StorageService {
 
   static Future<StorageService> init() async =>
       StorageService._(await SharedPreferences.getInstance());
+
+  /// Called after any stat changes, so account sync can back it up.
+  VoidCallback? onDataChanged;
+
+  // ---- Cloud backup -------------------------------------------------------
+
+  /// When the last successful sync finished, or null if never.
+  DateTime? get lastSync {
+    final ms = _prefs.getInt(_kLastSync);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> setLastSync(DateTime? value) => value == null
+      ? _prefs.remove(_kLastSync)
+      : _prefs.setInt(_kLastSync, value.millisecondsSinceEpoch);
+
+  /// Everything worth backing up, as plain JSON-safe values.
+  Map<String, Object?> exportSnapshot() => {
+        'schema': 1,
+        'totalFocusSeconds': totalFocusSeconds,
+        'sessionCount': sessionCount,
+        'daily': dailySeconds,
+        'intents': intentSeconds,
+        'gameBestErrorMs': gameBestErrorMs,
+        'gamesPlayed': gamesPlayed,
+      };
+
+  /// Merges a backup from another device without double counting: each day
+  /// and intent keeps the larger value, the game keeps the better best.
+  Future<void> mergeSnapshot(Map<String, dynamic> remote) async {
+    int asInt(Object? v) => v is num ? v.toInt() : 0;
+    Map<String, int> asMap(Object? v) => v is Map
+        ? v.map((k, val) => MapEntry(k.toString(), asInt(val)))
+        : <String, int>{};
+
+    final daily = dailySeconds;
+    asMap(remote['daily']).forEach((k, v) {
+      if (v > (daily[k] ?? 0)) daily[k] = v;
+    });
+    _prune(daily, DateTime.now());
+
+    final intents = intentSeconds;
+    asMap(remote['intents']).forEach((k, v) {
+      if (v > (intents[k] ?? 0)) intents[k] = v;
+    });
+
+    final remoteBest = remote['gameBestErrorMs'];
+    final localBest = gameBestErrorMs;
+    int? best = localBest;
+    if (remoteBest is num && (best == null || remoteBest.toInt() < best)) {
+      best = remoteBest.toInt();
+    }
+
+    int maxOf(int a, int b) => a > b ? a : b;
+    await Future.wait([
+      _prefs.setString(_kDaily, jsonEncode(daily)),
+      _prefs.setString(_kIntents, jsonEncode(intents)),
+      _prefs.setInt(_kTotalFocus, maxOf(totalFocusSeconds, asInt(remote['totalFocusSeconds']))),
+      _prefs.setInt(_kSessions, maxOf(sessionCount, asInt(remote['sessionCount']))),
+      _prefs.setInt(_kGamesPlayed, maxOf(gamesPlayed, asInt(remote['gamesPlayed']))),
+      if (best != null) _prefs.setInt(_kGameBestMs, best),
+    ]);
+  }
 
   // ---- Selections ---------------------------------------------------------
 
@@ -81,6 +146,7 @@ class StorageService {
       _prefs.setInt(_kGamesPlayed, gamesPlayed + 1),
       if (isBest) _prefs.setInt(_kGameBestMs, errorMs),
     ]);
+    onDataChanged?.call();
     return isBest;
   }
 
@@ -117,6 +183,7 @@ class StorageService {
       _prefs.setString(_kDaily, jsonEncode(daily)),
       _prefs.setString(_kIntents, jsonEncode(intents)),
     ]);
+    onDataChanged?.call();
   }
 
   /// Consecutive days with focus, ending today (or yesterday if today is

@@ -12,7 +12,6 @@ pubspec.lock.bak
 /flutter/
 # Generated platform folders (recreated by `flutter create`)
 /android/
-/ios/
 /web/
 /linux/
 /macos/
