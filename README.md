@@ -16,6 +16,19 @@ flutter run
 
 Requirements: Flutter 3.27 or newer (the code uses `Color.withValues`).
 
+## View it on the web (Cloudflare Pages)
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → pick this repository.
+2. Build settings:
+   - Framework preset: **None**
+   - Build command: `bash cloudflare_build.sh`
+   - Build output directory: `build/web`
+3. **Save and Deploy.** The first build takes about 5 minutes (it downloads Flutter). Every push to `main` redeploys.
+
+On the web, haptics and keep-awake do nothing in some browsers, and the app is best viewed on a phone or a narrow window.
+
+GitHub Actions (`.github/workflows/build.yml`) also builds and tests every push, so compile errors show up there.
+
 ## File map
 
 | File | Purpose |
