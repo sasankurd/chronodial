@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../services/storage_service.dart';
 import '../theme/chrono_theme.dart';
 
@@ -49,10 +50,10 @@ class StatsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text('INSTRUMENT LOG', style: ChronoType.caption.copyWith(color: accent)),
+                Text(L.t('stats.log'), style: ChronoType.caption.copyWith(color: accent)),
                 const SizedBox(height: 4),
                 Text(
-                  'Your focus, measured.',
+                  L.t('stats.title'),
                   style: ChronoType.label.copyWith(fontSize: 20, fontWeight: FontWeight.w300),
                 ),
                 const SizedBox(height: 20),
@@ -60,51 +61,50 @@ class StatsScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _StatTile(
-                        label: 'TOTAL',
+                        label: L.t('stats.total'),
                         value: (total / 3600).toStringAsFixed(1),
-                        unit: 'HRS',
+                        unit: L.t('stats.hrs'),
                         accent: accent,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _StatTile(
-                        label: 'STREAK',
+                        label: L.t('stats.streak'),
                         value: '$streak',
-                        unit: streak == 1 ? 'DAY' : 'DAYS',
+                        unit: streak == 1 ? L.t('stats.day') : L.t('stats.days'),
                         accent: accent,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: _StatTile(
-                        label: 'TODAY',
+                        label: L.t('stats.today'),
                         value: '${today ~/ 60}',
-                        unit: 'MIN',
+                        unit: L.t('stats.min'),
                         accent: accent,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 26),
-                Text('LAST 12 WEEKS', style: ChronoType.caption),
+                Text(L.t('stats.weeks'), style: ChronoType.caption),
                 const SizedBox(height: 12),
                 _FocusHeatmap(daily: storage.dailySeconds, accent: accent, weeks: 12),
                 const SizedBox(height: 10),
                 _Legend(accent: accent),
                 const SizedBox(height: 26),
-                Text('BY INTENT', style: ChronoType.caption),
+                Text(L.t('stats.byIntent'), style: ChronoType.caption),
                 const SizedBox(height: 12),
                 if (intents.isEmpty)
                   Text(
-                    'No sessions logged yet. Finish a focus block (1 min or more) '
-                    'to start your streak.',
+                    L.t('stats.empty'),
                     style: ChronoType.label.copyWith(color: ChronoColors.textSecondary),
                   )
                 else
                   for (final e in intents.take(5))
                     _IntentBar(
-                      label: e.key,
+                      label: L.t('intent.${e.key.toLowerCase()}'),
                       seconds: e.value,
                       fraction: e.value / intents.first.value,
                       accent: accent,
@@ -177,7 +177,6 @@ class _FocusHeatmap extends StatelessWidget {
   final Color accent;
   final int weeks;
 
-  static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   @override
   Widget build(BuildContext context) {
@@ -209,13 +208,13 @@ class _FocusHeatmap extends StatelessWidget {
             child: Column(
               children: [
                 row([
-                  for (final d in _weekdays)
+                  for (final d in L.list('weekdaysShort'))
                     SizedBox(
                       width: cell,
                       child: Text(
                         d,
                         textAlign: TextAlign.center,
-                        style: ChronoType.caption.copyWith(fontSize: 9, letterSpacing: 0),
+                        style: ChronoType.caption.copyWith(fontSize: 9, letterSpacing: ChronoType.track(0)),
                       ),
                     ),
                 ]),
@@ -269,7 +268,7 @@ class _Legend extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text('LESS', style: ChronoType.caption.copyWith(fontSize: 9)),
+        Text(L.t('stats.less'), style: ChronoType.caption.copyWith(fontSize: 9)),
         const SizedBox(width: 8),
         for (final s in samples) ...[
           Container(
@@ -283,7 +282,7 @@ class _Legend extends StatelessWidget {
           const SizedBox(width: 4),
         ],
         const SizedBox(width: 4),
-        Text('MORE', style: ChronoType.caption.copyWith(fontSize: 9)),
+        Text(L.t('stats.more'), style: ChronoType.caption.copyWith(fontSize: 9)),
       ],
     );
   }
@@ -312,7 +311,10 @@ class _IntentBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          SizedBox(width: 56, child: Text(label, style: ChronoType.label)),
+          SizedBox(
+            width: 72,
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ChronoType.label),
+          ),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(3),
@@ -331,7 +333,7 @@ class _IntentBar extends StatelessWidget {
             width: 64,
             child: Text(
               readable,
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: ChronoType.label.copyWith(color: ChronoColors.textSecondary),
             ),
           ),

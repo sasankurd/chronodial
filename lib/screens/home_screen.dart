@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../l10n/l10n.dart';
 import '../models/clock_face.dart';
 import '../models/hardware_skin.dart';
 import '../models/timer_mode.dart';
@@ -16,7 +17,7 @@ import '../widgets/dial_faces.dart';
 import '../widgets/mode_selector_bar.dart';
 import '../widgets/rotary_dial.dart';
 import 'stats_screen.dart';
-import 'theme_sheet.dart';
+import 'settings_sheet.dart';
 
 const List<String> kIntents = ['Code', 'Study', 'Read', 'Train', 'Write'];
 
@@ -41,9 +42,9 @@ class BreathStep {
   final int seconds;
 
   String get label => switch (kind) {
-        BreathKind.inhale => 'INHALE',
-        BreathKind.holdFull || BreathKind.holdEmpty => 'HOLD',
-        BreathKind.exhale => 'EXHALE',
+        BreathKind.inhale => L.t('inhale'),
+        BreathKind.holdFull || BreathKind.holdEmpty => L.t('hold'),
+        BreathKind.exhale => L.t('exhale'),
       };
 }
 
@@ -601,22 +602,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     setState(() {});
   }
 
-  void _openTheme(Color accent) {
+  void _openSettings(Color accent) {
     HapticService.tap();
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (_) => ThemeSheet(accent: accent, onSelected: _setTheme),
+      builder: (_) => SettingsSheet(
+        storage: widget.storage,
+        accent: accent,
+        onChanged: () {
+          if (mounted) setState(() {});
+        },
+      ),
     );
-  }
-
-  void _setTheme(ChronoTheme theme) {
-    if (theme == ChronoColors.theme) return;
-    ChronoColors.apply(theme);
-    widget.storage.setLastTheme(theme.name);
-    HapticService.tap();
-    setState(() {});
   }
 
   void _setClockFace(ClockFace face) {
@@ -656,11 +656,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               : math.max(0.0, _deepTargetSeconds - e);
           return _DialView(
             progress: _isBreak ? remaining / _kDeepBreakSeconds : remaining / cfg.secondsPerTurn,
-            caption: _isBreak ? 'BREAK' : (idle || _running ? 'FOCUS' : 'PAUSED'),
+            caption: _isBreak ? L.t('break') : (idle || _running ? L.t('focus') : L.t('paused')),
             readout: formatClock(remaining.ceil()),
             sub: _isBreak
-                ? 'RECHARGE'
-                : 'CYCLE ${math.min(_cycle + 1, _kCyclesPerSet)} OF $_kCyclesPerSet',
+                ? L.t('recharge')
+                : L.t('cycleOf', {'n': math.min(_cycle + 1, _kCyclesPerSet), 'total': _kCyclesPerSet}),
             interactive: idle,
             value: _focusSeconds,
             min: cfg.minSeconds,
@@ -678,9 +678,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         {
           final base = _DialView(
             progress: 0,
-            caption: 'FLOW',
+            caption: L.t('flow'),
             readout: '00:00',
-            sub: 'TAP TO BEGIN',
+            sub: L.t('tapToBegin'),
             ticks: cfg.tickCount,
             majorEvery: cfg.majorTickEvery,
             numerals: cfg.numerals,
@@ -689,18 +689,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             FlowPhase.idle => base,
             FlowPhase.flowing || FlowPhase.paused => _DialView(
                 progress: (e % 60) / 60,
-                caption: _flowPhase == FlowPhase.flowing ? 'IN FLOW' : 'PAUSED',
+                caption: _flowPhase == FlowPhase.flowing ? L.t('inFlow') : L.t('paused'),
                 readout: formatClock(e.floor()),
-                sub: 'BREAK +${formatClock((e * _kFlowBreakRatio).round())}',
+                sub: L.t('breakPlus', {'t': formatClock((e * _kFlowBreakRatio).round())}),
                 ticks: cfg.tickCount,
                 majorEvery: cfg.majorTickEvery,
                 numerals: cfg.numerals,
               ),
             FlowPhase.earned => _DialView(
                 progress: 1,
-                caption: 'EARNED BREAK',
+                caption: L.t('earnedBreak'),
                 readout: formatClock(_earnedBreak.inSeconds),
-                sub: '20% OF YOUR FLOW',
+                sub: L.t('flowShare'),
                 ticks: cfg.tickCount,
                 majorEvery: cfg.majorTickEvery,
                 numerals: cfg.numerals,
@@ -710,9 +710,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 final remaining = math.max(0.0, total - e);
                 return _DialView(
                   progress: remaining / total,
-                  caption: _running ? 'BREAK' : 'PAUSED',
+                  caption: _running ? L.t('break') : L.t('paused'),
                   readout: formatClock(remaining.ceil()),
-                  sub: 'RECHARGE',
+                  sub: L.t('recharge'),
                   ticks: cfg.tickCount,
                   majorEvery: cfg.majorTickEvery,
                   numerals: cfg.numerals,
@@ -739,12 +739,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             return _DialView(
               progress: value / perTurn,
               caption: switch (_param) {
-                IntervalParam.work => 'SET WORK',
-                IntervalParam.rest => 'SET REST',
-                IntervalParam.rounds => 'SET ROUNDS',
+                IntervalParam.work => L.t('setWork'),
+                IntervalParam.rest => L.t('setRest'),
+                IntervalParam.rounds => L.t('setRounds'),
               },
               readout: rounds ? _rounds.toString().padLeft(2, '0') : formatClock(value),
-              sub: 'TOTAL ${formatClock(total)}',
+              sub: L.t('total', {'t': formatClock(total)}),
               interactive: true,
               value: value,
               min: rounds ? 1 : cfg.minSeconds,
@@ -763,10 +763,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           return _DialView(
             progress: remaining / target,
             caption: !_running
-                ? 'PAUSED'
-                : (_intervalPhase == IntervalPhase.work ? 'WORK' : 'REST'),
+                ? L.t('paused')
+                : (_intervalPhase == IntervalPhase.work ? L.t('work') : L.t('rest')),
             readout: formatClock(remaining.ceil()),
-            sub: 'ROUND $_round / $_rounds',
+            sub: L.t('roundOf', {'n': _round, 'total': _rounds}),
             ticks: cfg.tickCount,
             majorEvery: cfg.majorTickEvery,
             numerals: cfg.numerals,
@@ -780,11 +780,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           final remaining = idle ? _sleepSeconds.toDouble() : math.max(0.0, _sleepSeconds - e);
           return _DialView(
             progress: remaining / cfg.secondsPerTurn,
-            caption: idle ? 'FADE-OUT' : (_running ? 'DRIFTING' : 'PAUSED'),
+            caption: idle ? L.t('fadeOut') : (_running ? L.t('drifting') : L.t('paused')),
             readout: formatClock(remaining.ceil()),
             sub: idle
-                ? '${_sleepSeconds ~/ 60} MIN TIMER'
-                : 'VOLUME ${(_audio.master * 100).round()}%',
+                ? L.t('minTimer', {'n': _sleepSeconds ~/ 60})
+                : L.t('volume', {'n': (_audio.master * 100).round()}),
             interactive: idle,
             value: _sleepSeconds,
             min: cfg.minSeconds,
@@ -802,13 +802,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           final perTurn = cfg.secondsPerTurn;
           final best = _gameBestMs;
           final bestText =
-              best == null ? 'NO BEST YET' : 'BEST ±${(best / 1000).toStringAsFixed(2)}s';
+              best == null ? L.t('noBest') : L.t('best', {'t': (best / 1000).toStringAsFixed(2)});
           String secs(double v) => v.toStringAsFixed(2).padLeft(5, '0');
           switch (_gamePhase) {
             case GamePhase.ready:
               return _DialView(
                 progress: target / perTurn,
-                caption: 'TARGET',
+                caption: L.t('target'),
                 readout: secs(target.toDouble()),
                 sub: bestText,
                 interactive: true,
@@ -827,12 +827,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 final blind = _gameDifficulty == GameDifficulty.blind;
                 return _DialView(
                   progress: visible ? e / perTurn : 0,
-                  caption: 'STOP AT ${secs(target.toDouble())}',
+                  caption: L.t('stopAt', {'t': secs(target.toDouble())}),
                   readout: visible ? secs(e) : '??.??',
                   sub: switch (_gameDifficulty) {
-                    GameDifficulty.glimpse => visible ? 'FEEL THE PACE' : 'NOW HIDDEN',
-                    GameDifficulty.hidden => 'RUNNING',
-                    GameDifficulty.blind => 'TRUST YOUR GUT',
+                    GameDifficulty.glimpse => visible ? L.t('feelPace') : L.t('nowHidden'),
+                    GameDifficulty.hidden => L.t('running'),
+                    GameDifficulty.blind => L.t('trustGut'),
                   },
                   ticks: cfg.tickCount,
                   majorEvery: cfg.majorTickEvery,
@@ -844,19 +844,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               {
                 final diff = _gameResult - target;
                 final err = diff.abs();
-                final rating = err <= 0.05
-                    ? 'PERFECT'
+                final rating = L.t(err <= 0.05
+                    ? 'perfect'
                     : err <= 0.15
-                        ? 'GREAT'
+                        ? 'great'
                         : err <= 0.4
-                            ? 'GOOD'
+                            ? 'good'
                             : err <= 1.0
-                                ? 'CLOSE'
-                                : 'MISS';
+                                ? 'close'
+                                : 'miss');
                 final sign = diff >= 0 ? '+' : '-';
                 return _DialView(
                   progress: _gameResult / perTurn,
-                  caption: _gameNewBest ? '$rating · NEW BEST' : rating,
+                  caption: _gameNewBest ? '$rating · ${L.t('newBest')}' : rating,
                   readout: secs(_gameResult),
                   sub: '$sign${err.toStringAsFixed(2)}s  ·  $bestText',
                   ticks: cfg.tickCount,
@@ -925,22 +925,22 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           // Rebuild every descendant when the theme changes; timer state
           // lives in this State object, above the key, so it survives.
           body: KeyedSubtree(
-            key: ValueKey(ChronoColors.theme),
+            key: ValueKey('${ChronoColors.theme.name}-${L.language.name}'),
             child: SafeArea(
             child: _burnInShift(
               Column(
                 children: [
                   _Header(
-                    modeLabel: cfg.label,
+                    modeLabel: L.t('mode.${_mode.name}'),
                     skinName: _skin.style.shortName,
                     accent: accent,
                     onSkin: _cycleSkin,
-                    onTheme: () => _openTheme(accent),
+                    onSettings: () => _openSettings(accent),
                     onStats: _openStats,
                   ),
                   const SizedBox(height: 10),
                   _IntentChip(
-                    label: kIntents[_intentIndex],
+                    label: L.t('intent.${kIntents[_intentIndex].toLowerCase()}'),
                     accent: accent,
                     onTap: _cycleIntent,
                   ),
@@ -1022,11 +1022,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   child: _BreathReadout(
                     size: size,
                     accent: accent,
-                    label: active ? step.label : 'READY',
+                    label: active ? step.label : L.t('ready'),
                     seconds: active ? b.secondsLeft.ceil().toString() : _breathPreset.pattern,
                     sub: active
-                        ? (_running ? 'CYCLE ${b.cycle + 1}' : 'PAUSED')
-                        : _breathPreset.label.toUpperCase(),
+                        ? (_running ? L.t('cycleN', {'n': b.cycle + 1}) : L.t('paused'))
+                        : L.t('preset.${_breathPreset.name}'),
                   ),
                 ),
               ),
@@ -1061,7 +1061,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                             style: ChronoType.readout.copyWith(
                               fontSize: 24,
                               color: accent,
-                              letterSpacing: 0,
+                              letterSpacing: ChronoType.track(0),
                               fontWeight: FontWeight.w300,
                             ),
                           ),
@@ -1129,7 +1129,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     switch (_mode) {
       case TimerMode.deepWork:
         return _CaptionLine(
-          text: '${_focusSeconds ~/ 60} MIN FOCUS  ·  5 MIN BREAK  ·  $_cycle/$_kCyclesPerSet',
+          text: L.t('deepCaption', {'n': _focusSeconds ~/ 60, 'c': _cycle}),
         );
       case TimerMode.flowtime:
         if (_flowPhase == FlowPhase.earned) {
@@ -1137,12 +1137,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'BREAK ${formatClock(_earnedBreak.inSeconds)}',
+                L.t('breakTime', {'t': formatClock(_earnedBreak.inSeconds)}),
                 style: ChronoType.caption.copyWith(color: ChronoColors.textPrimary),
               ),
               const SizedBox(width: 14),
               _Pill(
-                label: 'START BREAK',
+                label: L.t('startBreak'),
                 accent: accent,
                 selected: true,
                 onTap: _startFlowBreak,
@@ -1150,7 +1150,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ],
           );
         }
-        return const _CaptionLine(text: 'COUNTS UP  ·  EARNS A 20% BREAK');
+        return _CaptionLine(text: L.t('flowCaption'));
       case TimerMode.interval:
         {
           final locked = !(_clockIdle && _round == 1 && _intervalPhase == IntervalPhase.work);
@@ -1166,7 +1166,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               children: [
                 Expanded(
                   child: _Pill(
-                    label: 'WORK',
+                    label: L.t('work'),
                     value: '${_work}s',
                     accent: accent,
                     selected: _param == IntervalParam.work,
@@ -1176,7 +1176,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Pill(
-                    label: 'REST',
+                    label: L.t('rest'),
                     value: '${_rest}s',
                     accent: accent,
                     selected: _param == IntervalParam.rest,
@@ -1186,7 +1186,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Pill(
-                    label: 'ROUNDS',
+                    label: L.t('rounds'),
                     value: '$_rounds',
                     accent: accent,
                     selected: _param == IntervalParam.rounds,
@@ -1204,7 +1204,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               if (preset != BreathPreset.values.first) const SizedBox(width: 8),
               Expanded(
                 child: _Pill(
-                  label: preset.label.toUpperCase(),
+                  label: L.t('preset.${preset.name}'),
                   value: preset.label == preset.pattern ? null : preset.pattern,
                   accent: accent,
                   selected: _breathPreset == preset,
@@ -1225,7 +1225,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           children: [
             for (final layer in AmbientLayer.values)
               _MixerSlider(
-                label: layer.label,
+                label: L.t('layer.${layer.name}'),
                 value: _audio.volumeOf(layer),
                 accent: accent,
                 onChanged: (v) => setState(() => _audio.setLayerVolume(layer, v)),
@@ -1235,11 +1235,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       case TimerMode.deskClock:
         {
           final now = DateTime.now();
-          const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-          const months = [
-            'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-            'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
-          ];
+          final days = L.list('weekdays');
+          final months = L.list('months');
           return Column(
             children: [
               Row(
@@ -1248,7 +1245,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     if (f != ClockFace.values.first) const SizedBox(width: 8),
                     Expanded(
                       child: _Pill(
-                        label: f.shortLabel,
+                        label: L.t('face.${f.name}'),
                         accent: accent,
                         selected: _clockFace == f,
                         onTap: () => _setClockFace(f),
@@ -1282,7 +1279,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       if (d != GameDifficulty.values.first) const SizedBox(width: 8),
                       Expanded(
                         child: _Pill(
-                          label: d.label,
+                          label: L.t('diff.${d.name}'),
                           accent: accent,
                           selected: _gameDifficulty == d,
                           onTap: () {
@@ -1298,9 +1295,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Turn the dial to pick a target. Stop as close to it as you can.',
+                  L.t('gameHint'),
                   textAlign: TextAlign.center,
-                  style: ChronoType.caption.copyWith(fontSize: 9.5, letterSpacing: 0.8),
+                  style: ChronoType.caption.copyWith(fontSize: 9.5, letterSpacing: ChronoType.track(0.8)),
                 ),
               ],
             ),
@@ -1390,7 +1387,7 @@ class _Header extends StatelessWidget {
     required this.skinName,
     required this.accent,
     required this.onSkin,
-    required this.onTheme,
+    required this.onSettings,
     required this.onStats,
   });
 
@@ -1398,7 +1395,7 @@ class _Header extends StatelessWidget {
   final String skinName;
   final Color accent;
   final VoidCallback onSkin;
-  final VoidCallback onTheme;
+  final VoidCallback onSettings;
   final VoidCallback onStats;
 
   @override
@@ -1414,7 +1411,7 @@ class _Header extends StatelessWidget {
                 Text(
                   'CHRONODIAL',
                   style: ChronoType.caption.copyWith(
-                    letterSpacing: 4,
+                    letterSpacing: ChronoType.track(4),
                     color: ChronoColors.textTertiary,
                   ),
                 ),
@@ -1452,7 +1449,7 @@ class _Header extends StatelessWidget {
                     ExcludeSemantics(
                       child: Text(
                         skinName,
-                        style: ChronoType.caption.copyWith(fontSize: 10, letterSpacing: 1.6),
+                        style: ChronoType.caption.copyWith(fontSize: 10, letterSpacing: ChronoType.track(1.6)),
                       ),
                     ),
                   ],
@@ -1462,13 +1459,13 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           IconButton(
-            onPressed: onTheme,
-            tooltip: 'Theme',
-            icon: Icon(Icons.palette_outlined, color: ChronoColors.textSecondary, size: 20),
+            onPressed: onSettings,
+            tooltip: L.t('tip.settings'),
+            icon: Icon(Icons.settings_outlined, color: ChronoColors.textSecondary, size: 20),
           ),
           IconButton(
             onPressed: onStats,
-            tooltip: 'Stats',
+            tooltip: L.t('tip.stats'),
             icon: Icon(Icons.grid_view_rounded, color: ChronoColors.textSecondary, size: 20),
           ),
         ],
@@ -1577,7 +1574,7 @@ class _DialReadout extends StatelessWidget {
           SizedBox(height: size * 0.018),
           Text(
             sub,
-            style: ChronoType.caption.copyWith(fontSize: size * 0.027, letterSpacing: 1.8),
+            style: ChronoType.caption.copyWith(fontSize: size * 0.027, letterSpacing: ChronoType.track(1.8)),
           ),
         ],
       ),
@@ -1618,7 +1615,7 @@ class _BreathReadout extends StatelessWidget {
                   color: ChronoColors.textPrimary,
                   fontSize: size * 0.06,
                   fontWeight: FontWeight.w300,
-                  letterSpacing: size * 0.02,
+                  letterSpacing: ChronoType.track(size * 0.02),
                 ),
               ),
             ),
@@ -1628,7 +1625,7 @@ class _BreathReadout extends StatelessWidget {
               style: ChronoType.readout.copyWith(
                 fontSize: size * 0.08,
                 color: accent,
-                letterSpacing: 0,
+                letterSpacing: ChronoType.track(0),
               ),
             ),
             SizedBox(height: size * 0.02),
@@ -1653,7 +1650,7 @@ class _CaptionLine extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: ChronoType.caption.copyWith(fontSize: 10, letterSpacing: 1.8),
+          style: ChronoType.caption.copyWith(fontSize: 10, letterSpacing: ChronoType.track(1.8)),
         ),
       ),
     );
@@ -1708,7 +1705,7 @@ class _Pill extends StatelessWidget {
                     softWrap: false,
                     style: ChronoType.caption.copyWith(
                       fontSize: 9.5,
-                      letterSpacing: 1.4,
+                      letterSpacing: ChronoType.track(1.4),
                       color: selected ? accent : ChronoColors.textSecondary,
                     ),
                   ),
@@ -1752,7 +1749,7 @@ class _MixerSlider extends StatelessWidget {
             width: 92,
             child: Text(
               label.toUpperCase(),
-              style: ChronoType.caption.copyWith(fontSize: 9.5, letterSpacing: 1.6),
+              style: ChronoType.caption.copyWith(fontSize: 9.5, letterSpacing: ChronoType.track(1.6)),
             ),
           ),
           Expanded(
@@ -1778,7 +1775,7 @@ class _MixerSlider extends StatelessWidget {
             child: Text(
               '${(value * 100).round()}',
               textAlign: TextAlign.right,
-              style: ChronoType.caption.copyWith(color: ChronoColors.textPrimary, letterSpacing: 0),
+              style: ChronoType.caption.copyWith(color: ChronoColors.textPrimary, letterSpacing: ChronoType.track(0)),
             ),
           ),
         ],

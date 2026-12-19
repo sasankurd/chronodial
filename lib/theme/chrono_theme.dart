@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// The selectable app themes.
 enum ChronoTheme { midnight, oled, graphite, porcelain }
 
@@ -210,11 +212,15 @@ abstract final class ChronoColors {
 abstract final class ChronoType {
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
+  /// Letter spacing that switches off for joined scripts (Arabic, Kurdish
+  /// Sorani, Persian, Urdu), where tracking would break letters apart.
+  static double track(double value) => L.language.rtl ? 0 : value;
+
   static TextStyle get readout => TextStyle(
         fontFeatures: tabular,
         fontWeight: FontWeight.w200,
         color: ChronoColors.textPrimary,
-        letterSpacing: -1.0,
+        letterSpacing: track(-1.0),
         height: 1.0,
       );
 
@@ -222,7 +228,7 @@ abstract final class ChronoType {
         fontFeatures: tabular,
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        letterSpacing: 2.4,
+        letterSpacing: track(2.4),
         color: ChronoColors.textSecondary,
         height: 1.2,
       );
@@ -231,7 +237,7 @@ abstract final class ChronoType {
         fontFeatures: tabular,
         fontSize: 13,
         fontWeight: FontWeight.w500,
-        letterSpacing: 0.4,
+        letterSpacing: track(0.4),
         color: ChronoColors.textPrimary,
       );
 }

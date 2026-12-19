@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/timer_mode.dart';
 import '../theme/chrono_theme.dart';
 
@@ -36,10 +37,10 @@ class ModeSelectorBar extends StatelessWidget {
             final index = modes.indexOf(selected);
             return Stack(
               children: [
-                AnimatedPositioned(
+                AnimatedPositionedDirectional(
                   duration: const Duration(milliseconds: 320),
                   curve: Curves.easeOutCubic,
-                  left: index * segment,
+                  start: index * segment,
                   top: 0,
                   bottom: 0,
                   width: segment,
@@ -94,11 +95,10 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cfg = mode.config;
     return Semantics(
       button: true,
       selected: selected,
-      label: cfg.label,
+      label: L.t('mode.${mode.name}'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -107,10 +107,15 @@ class _Segment extends StatelessWidget {
             duration: const Duration(milliseconds: 250),
             style: ChronoType.caption.copyWith(
               fontSize: 9,
-              letterSpacing: 0.8,
+              letterSpacing: ChronoType.track(0.8),
               color: selected ? accent : ChronoColors.textSecondary,
             ),
-            child: ExcludeSemantics(child: Text(cfg.shortLabel, maxLines: 1)),
+            child: ExcludeSemantics(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(L.t('short.${mode.name}'), maxLines: 1),
+              ),
+            ),
           ),
         ),
       ),

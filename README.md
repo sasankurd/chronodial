@@ -104,3 +104,10 @@ The app runs silently with no audio files. To turn sound on:
 
 - Timers use the wall clock, so they stay correct if the app is backgrounded briefly. There are no background notifications yet. That would need `flutter_local_notifications`.
 - Any focus time of 1 minute or more is logged, even if you reset early.
+
+## Languages
+
+20 languages live in `lib/l10n/lang/` (one file each, all keyed like `en.dart`):
+English, Kurdish (Sorani), Kurdish (Kurmanji), Arabic, Persian, Turkish, Chinese (Simplified), Hindi, Spanish, French, Bengali, Portuguese, Russian, Urdu, Indonesian, German, Japanese, Korean, Vietnamese, Italian.
+
+Sorani, Arabic, Persian and Urdu switch the layout to right-to-left. Any missing key falls back to English. To fix a translation, edit the value in that language's file.

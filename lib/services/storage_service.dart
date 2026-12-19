@@ -19,6 +19,8 @@ class StorageService {
   static const _kIntents = 'intent_focus_seconds';
   static const _kSessions = 'session_count';
   static const _kTheme = 'theme';
+  static const _kLanguage = 'language';
+  static const _kHaptics = 'haptics_enabled';
   static const _kClockFace = 'clock_face';
   static const _kGameDifficulty = 'game_difficulty';
   static const _kGameTarget = 'game_target';
@@ -44,6 +46,12 @@ class StorageService {
 
   String? get lastTheme => _prefs.getString(_kTheme);
   Future<void> setLastTheme(String value) => _prefs.setString(_kTheme, value);
+
+  String? get language => _prefs.getString(_kLanguage);
+  Future<void> setLanguage(String value) => _prefs.setString(_kLanguage, value);
+
+  bool get hapticsEnabled => _prefs.getBool(_kHaptics) ?? true;
+  Future<void> setHapticsEnabled(bool value) => _prefs.setBool(_kHaptics, value);
 
   String? get clockFace => _prefs.getString(_kClockFace);
   Future<void> setClockFace(String value) => _prefs.setString(_kClockFace, value);

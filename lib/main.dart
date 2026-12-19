@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'l10n/l10n.dart';
 import 'screens/home_screen.dart';
+import 'services/haptic_service.dart';
 import 'services/storage_service.dart';
 import 'theme/chrono_theme.dart';
 
@@ -14,6 +16,8 @@ Future<void> main() async {
 
   final storage = await StorageService.init();
   ChronoColors.apply(ChronoThemeX.fromName(storage.lastTheme));
+  L.apply(AppLanguage.fromCode(storage.language));
+  HapticService.enabled = storage.hapticsEnabled;
 
   runApp(ChronoDialApp(storage: storage));
 }
@@ -25,9 +29,9 @@ class ChronoDialApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ChronoTheme>(
-      valueListenable: ChronoColors.notifier,
-      builder: (context, _, child) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([ChronoColors.notifier, L.notifier]),
+      builder: (context, child) {
         final theme = buildChronoTheme();
         return MaterialApp(
           title: 'ChronoDial',
@@ -36,6 +40,11 @@ class ChronoDialApp extends StatelessWidget {
           darkTheme: theme,
           themeMode: ChronoColors.palette.isLight ? ThemeMode.light : ThemeMode.dark,
           home: child,
+          // Right-to-left for Arabic, Kurdish Sorani, Persian and Urdu.
+          builder: (context, app) => Directionality(
+            textDirection: L.direction,
+            child: app ?? const SizedBox.shrink(),
+          ),
         );
       },
       child: HomeScreen(storage: storage),
