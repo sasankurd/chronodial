@@ -102,6 +102,8 @@ const Map<String, String> jaStrings = {
   'settings.language': '言語',
   'settings.haptics': '触覚フィードバック',
   'settings.hapticsDesc': 'ダイヤル操作と通知で振動',
+  'settings.sounds': 'サウンド',
+  'settings.soundsDesc': '機械式のクリック音・ティック音・チャイム',
   'theme.midnight': 'ミッドナイト',
   'theme.oled': 'OLEDブラック',
   'theme.graphite': 'グラファイト',

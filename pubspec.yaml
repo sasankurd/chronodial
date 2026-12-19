@@ -17,10 +17,9 @@ dependencies:
   # Keeps the screen awake in Desk Clock mode.
   wakelock_plus: ^1.2.8
 
-  # Real-time low-latency audio for ambient layers and mechanical clicks.
-  # Optional: uncomment, run `flutter pub get`, then follow the TODOs in
-  # lib/services/ambient_audio_service.dart and lib/services/haptic_service.dart.
-  # flutter_soloud: ^3.1.0
+  # Sound effects (dial clicks, chimes) and Sleep Mixer loops.
+  # Works on Android, iOS and web.
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -30,6 +29,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Uncomment once you add audio files (see README.md).
-  # assets:
-  #   - assets/audio/
+  assets:
+    - assets/audio/

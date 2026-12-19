@@ -102,6 +102,8 @@ const Map<String, String> trStrings = {
   'settings.language': 'DİL',
   'settings.haptics': 'TİTREŞİM',
   'settings.hapticsDesc': 'Kadran tıklamalarında ve uyarılarda titreşim',
+  'settings.sounds': 'SESLER',
+  'settings.soundsDesc': 'Mekanik tık, tik-tak ve zil sesleri',
   'theme.midnight': 'Gece Yarısı',
   'theme.oled': 'OLED Siyah',
   'theme.graphite': 'Grafit',

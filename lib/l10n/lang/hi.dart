@@ -102,6 +102,8 @@ const Map<String, String> hiStrings = {
   'settings.language': 'भाषा',
   'settings.haptics': 'कंपन',
   'settings.hapticsDesc': 'डायल क्लिक और अलर्ट पर कंपन',
+  'settings.sounds': 'ध्वनियाँ',
+  'settings.soundsDesc': 'यांत्रिक क्लिक, टिक और घंटी',
   'theme.midnight': 'मध्यरात्रि',
   'theme.oled': 'OLED काला',
   'theme.graphite': 'ग्रेफ़ाइट',

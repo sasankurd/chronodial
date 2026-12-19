@@ -102,6 +102,8 @@ const Map<String, String> ruStrings = {
   'settings.language': 'ЯЗЫК',
   'settings.haptics': 'ВИБРАЦИЯ',
   'settings.hapticsDesc': 'Вибрация при вращении диска и сигналах',
+  'settings.sounds': 'ЗВУКИ',
+  'settings.soundsDesc': 'Механические щелчки, тиканье и сигналы',
   'theme.midnight': 'Полночь',
   'theme.oled': 'Чёрный OLED',
   'theme.graphite': 'Графит',

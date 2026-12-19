@@ -102,6 +102,8 @@ const Map<String, String> arStrings = {
   'settings.language': 'اللغة',
   'settings.haptics': 'الاهتزاز',
   'settings.hapticsDesc': 'اهتزاز عند تدوير القرص والتنبيهات',
+  'settings.sounds': 'الأصوات',
+  'settings.soundsDesc': 'نقرات ودقات ورنين ميكانيكي',
   'theme.midnight': 'منتصف الليل',
   'theme.oled': 'أسود OLED',
   'theme.graphite': 'جرافيت',

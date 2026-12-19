@@ -102,6 +102,8 @@ const Map<String, String> bnStrings = {
   'settings.language': 'ভাষা',
   'settings.haptics': 'কম্পন',
   'settings.hapticsDesc': 'ডায়াল ও সতর্কতায় কম্পন',
+  'settings.sounds': 'শব্দ',
+  'settings.soundsDesc': 'যান্ত্রিক ক্লিক, টিক ও ঘণ্টা',
   'theme.midnight': 'মধ্যরাত',
   'theme.oled': 'OLED কালো',
   'theme.graphite': 'গ্রাফাইট',

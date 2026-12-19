@@ -102,6 +102,8 @@ const Map<String, String> idStrings = {
   'settings.language': 'BAHASA',
   'settings.haptics': 'GETARAN',
   'settings.hapticsDesc': 'Getar saat memutar dial dan peringatan',
+  'settings.sounds': 'SUARA',
+  'settings.soundsDesc': 'Klik, detak, dan lonceng mekanis',
   'theme.midnight': 'Tengah Malam',
   'theme.oled': 'Hitam OLED',
   'theme.graphite': 'Grafit',

@@ -59,46 +59,21 @@ GitHub Actions (`.github/workflows/build.yml`) also builds and tests every push,
   ```
 - **Android:** most 90/120 Hz phones use the high refresh rate automatically. If yours stays at 60 Hz, add the `flutter_displaymode` package and call `FlutterDisplayMode.setHighRefreshRate()` in `main()`.
 
-## Adding real sound (mechanical clicks + ambient layers)
+## Sound
 
-The app runs silently with no audio files. To turn sound on:
+Sounds play through the `audioplayers` package (Android, iOS and web). The files in `assets/audio/` were synthesized for this app, so there are no licensing issues:
 
-1. **Drop the files here** (create the folder):
-   ```
-   assets/audio/click.wav        <- short dial detent tick (under 30 ms works best)
-   assets/audio/clunk.wav        <- heavier mode-switch detent
-   assets/audio/chime.wav        <- session complete
-   assets/audio/brown_noise.wav  <- seamless loops for the Sleep Mixer
-   assets/audio/rain.wav
-   assets/audio/fan.wav
-   assets/audio/vinyl.wav
-   ```
-   Use `.wav` for clicks (no decode delay). Loops can be `.wav` or `.mp3`, but make sure they loop without a gap.
+| File | Used for |
+|---|---|
+| `click.wav` | Dial detents, breath holds |
+| `clunk.wav` | Mode switch, WORK/REST change |
+| `tick.wav` | 3-2-1 countdown, inhale/exhale cues |
+| `chime.wav` | Session complete |
+| `brown_noise.wav`, `rain.wav`, `fan.wav`, `vinyl.wav` | Sleep Mixer (seamless 12 s loops) |
 
-2. **Enable the package and assets** in `pubspec.yaml`:
-   ```yaml
-   dependencies:
-     flutter_soloud: ^3.1.0
+To use your own sounds, replace a file with one of the same name. Sounds and vibration can each be switched off in Settings.
 
-   flutter:
-     assets:
-       - assets/audio/
-   ```
-   Then run `flutter pub get`.
-
-3. **Ambient layers:** in `lib/services/ambient_audio_service.dart`, uncomment the import and every `TODO(audio)` block. The service already loads each layer, plays it looping, and applies `layerVolume × master` so the fade-out timer works.
-
-4. **Mechanical clicks:** in `lib/services/haptic_service.dart`, load the click once at startup and play it inside `detent()`:
-   ```dart
-   // At startup (e.g. in main() after SoLoud.instance.init()):
-   final click = await SoLoud.instance.loadAsset('assets/audio/click.wav');
-
-   // In HapticService.detent():
-   SoLoud.instance.play(click, volume: 0.35);
-   ```
-   SoLoud is built for low-latency playback, so clicks stay in sync with fast dial spins.
-
-5. **Init order:** call `await SoLoud.instance.init();` once before any `loadAsset`. `AmbientAudioService.init()` already has this line ready to uncomment.
+On the web, browsers only allow audio after your first tap, so the very first click can be silent.
 
 ## Notes
 

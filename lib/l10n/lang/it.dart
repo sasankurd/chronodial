@@ -102,6 +102,8 @@ const Map<String, String> itStrings = {
   'settings.language': 'LINGUA',
   'settings.haptics': 'VIBRAZIONE',
   'settings.hapticsDesc': 'Vibrazione sulla ghiera e sugli avvisi',
+  'settings.sounds': 'SUONI',
+  'settings.soundsDesc': 'Clic, tic-tac e rintocchi meccanici',
   'theme.midnight': 'Mezzanotte',
   'theme.oled': 'Nero OLED',
   'theme.graphite': 'Grafite',

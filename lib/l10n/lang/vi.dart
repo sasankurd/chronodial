@@ -102,6 +102,8 @@ const Map<String, String> viStrings = {
   'settings.language': 'NGÔN NGỮ',
   'settings.haptics': 'RUNG',
   'settings.hapticsDesc': 'Rung khi xoay núm và khi có cảnh báo',
+  'settings.sounds': 'ÂM THANH',
+  'settings.soundsDesc': 'Tiếng click, tích tắc và chuông cơ học',
   'theme.midnight': 'Nửa đêm',
   'theme.oled': 'Đen OLED',
   'theme.graphite': 'Than chì',

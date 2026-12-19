@@ -102,6 +102,8 @@ const Map<String, String> deStrings = {
   'settings.language': 'SPRACHE',
   'settings.haptics': 'VIBRATION',
   'settings.hapticsDesc': 'Vibration beim Drehen und bei Hinweisen',
+  'settings.sounds': 'TÖNE',
+  'settings.soundsDesc': 'Mechanische Klicks, Ticks und Glocken',
   'theme.midnight': 'Mitternacht',
   'theme.oled': 'OLED-Schwarz',
   'theme.graphite': 'Graphit',

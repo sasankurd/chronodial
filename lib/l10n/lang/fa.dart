@@ -102,6 +102,8 @@ const Map<String, String> faStrings = {
   'settings.language': 'زبان',
   'settings.haptics': 'لرزش',
   'settings.hapticsDesc': 'لرزش هنگام چرخاندن صفحه و هشدارها',
+  'settings.sounds': 'صداها',
+  'settings.soundsDesc': 'صدای کلیک، تیک و زنگ مکانیکی',
   'theme.midnight': 'نیمه‌شب',
   'theme.oled': 'مشکی OLED',
   'theme.graphite': 'گرافیت',

@@ -102,6 +102,8 @@ const Map<String, String> kmrStrings = {
   'settings.language': 'ZIMAN',
   'settings.haptics': 'LERZÎN',
   'settings.hapticsDesc': 'Lerzîn li ser zivirandina dîskê û hişyariyan',
+  'settings.sounds': 'DENG',
+  'settings.soundsDesc': 'Dengên klîk, tik û zengilê mekanîkî',
   'theme.midnight': 'Nîvê Şevê',
   'theme.oled': 'Reşa OLED',
   'theme.graphite': 'Grafît',

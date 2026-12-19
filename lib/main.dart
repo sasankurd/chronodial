@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'l10n/l10n.dart';
 import 'screens/home_screen.dart';
 import 'services/haptic_service.dart';
+import 'services/sound_service.dart';
 import 'services/storage_service.dart';
 import 'theme/chrono_theme.dart';
 
@@ -18,6 +19,8 @@ Future<void> main() async {
   ChronoColors.apply(ChronoThemeX.fromName(storage.lastTheme));
   L.apply(AppLanguage.fromCode(storage.language));
   HapticService.enabled = storage.hapticsEnabled;
+  SoundService.enabled = storage.soundsEnabled;
+  SoundService.init(); // loads in the background; no need to wait
 
   runApp(ChronoDialApp(storage: storage));
 }

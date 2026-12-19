@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../services/haptic_service.dart';
+import '../services/sound_service.dart';
 import '../services/storage_service.dart';
 import '../theme/chrono_theme.dart';
 
@@ -48,6 +49,13 @@ class _SettingsSheetState extends State<SettingsSheet> {
     HapticService.enabled = on;
     widget.storage.setHapticsEnabled(on);
     HapticService.tap();
+    setState(() {});
+  }
+
+  void _setSounds(bool on) {
+    SoundService.enabled = on;
+    widget.storage.setSoundsEnabled(on);
+    if (on) SoundService.play(Sfx.click);
     setState(() {});
   }
 
@@ -111,6 +119,25 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onTap: () => _setTheme(t),
                       ),
                   ],
+                ),
+
+                // ---- Sounds -----------------------------------------------
+                const SizedBox(height: 24),
+                _SectionLabel(L.t('settings.sounds')),
+                const SizedBox(height: 10),
+                _Tile(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(L.t('settings.soundsDesc'), style: ChronoType.label),
+                      ),
+                      Switch.adaptive(
+                        value: SoundService.enabled,
+                        activeTrackColor: widget.accent,
+                        onChanged: _setSounds,
+                      ),
+                    ],
+                  ),
                 ),
 
                 // ---- Haptics ----------------------------------------------

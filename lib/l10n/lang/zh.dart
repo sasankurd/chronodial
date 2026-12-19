@@ -102,6 +102,8 @@ const Map<String, String> zhStrings = {
   'settings.language': '语言',
   'settings.haptics': '触感反馈',
   'settings.hapticsDesc': '转动表盘和提醒时振动',
+  'settings.sounds': '声音',
+  'settings.soundsDesc': '机械点击、滴答与提示音',
   'theme.midnight': '午夜',
   'theme.oled': 'OLED 纯黑',
   'theme.graphite': '石墨',

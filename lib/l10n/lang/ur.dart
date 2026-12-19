@@ -102,6 +102,8 @@ const Map<String, String> urStrings = {
   'settings.language': 'زبان',
   'settings.haptics': 'ارتعاش',
   'settings.hapticsDesc': 'ڈائل گھمانے اور الرٹس پر ارتعاش',
+  'settings.sounds': 'آوازیں',
+  'settings.soundsDesc': 'میکانیکی کلک، ٹک اور گھنٹی',
   'theme.midnight': 'آدھی رات',
   'theme.oled': 'OLED سیاہ',
   'theme.graphite': 'گریفائٹ',

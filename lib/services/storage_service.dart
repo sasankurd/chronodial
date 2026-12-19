@@ -21,6 +21,7 @@ class StorageService {
   static const _kTheme = 'theme';
   static const _kLanguage = 'language';
   static const _kHaptics = 'haptics_enabled';
+  static const _kSounds = 'sounds_enabled';
   static const _kClockFace = 'clock_face';
   static const _kGameDifficulty = 'game_difficulty';
   static const _kGameTarget = 'game_target';
@@ -52,6 +53,9 @@ class StorageService {
 
   bool get hapticsEnabled => _prefs.getBool(_kHaptics) ?? true;
   Future<void> setHapticsEnabled(bool value) => _prefs.setBool(_kHaptics, value);
+
+  bool get soundsEnabled => _prefs.getBool(_kSounds) ?? true;
+  Future<void> setSoundsEnabled(bool value) => _prefs.setBool(_kSounds, value);
 
   String? get clockFace => _prefs.getString(_kClockFace);
   Future<void> setClockFace(String value) => _prefs.setString(_kClockFace, value);

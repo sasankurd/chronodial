@@ -102,6 +102,8 @@ const Map<String, String> koStrings = {
   'settings.language': '언어',
   'settings.haptics': '진동',
   'settings.hapticsDesc': '다이얼 조작 및 알림 시 진동',
+  'settings.sounds': '소리',
+  'settings.soundsDesc': '기계식 클릭, 틱, 차임 소리',
   'theme.midnight': '미드나이트',
   'theme.oled': 'OLED 블랙',
   'theme.graphite': '그래파이트',

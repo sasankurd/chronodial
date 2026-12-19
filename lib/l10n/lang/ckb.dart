@@ -102,6 +102,8 @@ const Map<String, String> ckbStrings = {
   'settings.language': 'زمان',
   'settings.haptics': 'لەرزین',
   'settings.hapticsDesc': 'لەرزین لە کاتی سوڕاندنی دەستەگیرە و ئاگادارکردنەوەکان',
+  'settings.sounds': 'دەنگەکان',
+  'settings.soundsDesc': 'دەنگی کلیک و تیک و زەنگی میکانیکی',
   'theme.midnight': 'نیوەشەو',
   'theme.oled': 'ڕەشی OLED',
   'theme.graphite': 'گرافیت',

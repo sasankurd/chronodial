@@ -102,6 +102,8 @@ const Map<String, String> esStrings = {
   'settings.language': 'IDIOMA',
   'settings.haptics': 'VIBRACIÓN',
   'settings.hapticsDesc': 'Vibración al girar el dial y en alertas',
+  'settings.sounds': 'SONIDOS',
+  'settings.soundsDesc': 'Clics, tics y campanas mecánicos',
   'theme.midnight': 'Medianoche',
   'theme.oled': 'Negro OLED',
   'theme.graphite': 'Grafito',

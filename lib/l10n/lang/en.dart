@@ -102,6 +102,8 @@ const Map<String, String> enStrings = {
   'settings.language': 'LANGUAGE',
   'settings.haptics': 'HAPTICS',
   'settings.hapticsDesc': 'Vibration on dial clicks and alerts',
+  'settings.sounds': 'SOUNDS',
+  'settings.soundsDesc': 'Mechanical clicks, ticks and chimes',
   'theme.midnight': 'Midnight',
   'theme.oled': 'OLED Black',
   'theme.graphite': 'Graphite',
