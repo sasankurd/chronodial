@@ -1,0 +1,35 @@
+name: chronodial
+description: ChronoDial — a luxury mechanical rotary dial timer and focus instrument.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  # Uses Color.withValues (Flutter 3.27+ / Dart 3.6+).
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Local persistence: streaks, focus minutes, last mode/skin, heatmap history.
+  shared_preferences: ^2.3.2
+
+  # Keeps the screen awake in Desk Clock mode.
+  wakelock_plus: ^1.2.8
+
+  # Real-time low-latency audio for ambient layers and mechanical clicks.
+  # Optional: uncomment, run `flutter pub get`, then follow the TODOs in
+  # lib/services/ambient_audio_service.dart and lib/services/haptic_service.dart.
+  # flutter_soloud: ^3.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Uncomment once you add audio files (see README.md).
+  # assets:
+  #   - assets/audio/

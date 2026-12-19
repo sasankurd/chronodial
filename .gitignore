@@ -1,0 +1,19 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+pubspec.lock.bak
+*.iml
+.idea/
+.vscode/
+# Flutter SDK cloned by the Cloudflare build
+/flutter/
+# Generated platform folders (recreated by `flutter create`)
+/android/
+/ios/
+/web/
+/linux/
+/macos/
+/windows/
