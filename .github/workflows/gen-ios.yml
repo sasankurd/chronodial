@@ -1,0 +1,19 @@
+name: Generate iOS project (one-off)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create . --platforms=ios --org com.sasankurd --project-name chronodial
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-project
+          path: ios
+          include-hidden-files: true
