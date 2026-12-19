@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sign_in_button/sign_in_button.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -417,29 +418,28 @@ class _GoogleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (busy) {
+      return SizedBox(
+        height: 48,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: ChronoColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ChronoColors.hairline),
+          ),
+          child: const _Spinner(),
+        ),
+      );
+    }
+    // Google's own button with the official "G" mark. Light version on dark
+    // themes and dark version on the light theme, as Google's guidelines ask.
     return SizedBox(
       height: 48,
-      child: OutlinedButton(
-        onPressed: busy ? null : onTap,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: ChronoColors.textPrimary,
-          backgroundColor: ChronoColors.surface,
-          side: BorderSide(color: ChronoColors.hairline),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
-        ),
-        child: busy
-            ? const _Spinner()
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Swap for Google's official "G" asset if you add it to
-                  // assets/ (developers.google.com/identity/branding-guidelines).
-                  Icon(Icons.account_circle_outlined, size: 20, color: ChronoColors.textSecondary),
-                  const SizedBox(width: 10),
-                  Flexible(child: Text(L.t('account.google'), overflow: TextOverflow.ellipsis)),
-                ],
-              ),
+      child: SignInButton(
+        ChronoColors.palette.isLight ? Buttons.googleDark : Buttons.google,
+        text: L.t('account.google'),
+        onPressed: onTap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
