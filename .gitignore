@@ -15,3 +15,8 @@ pubspec.lock.bak
 /linux/
 /macos/
 /windows/
+
+# Android signing secrets: never commit
+/android/key.properties
+*.jks
+*.keystore

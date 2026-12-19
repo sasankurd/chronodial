@@ -186,6 +186,9 @@ class AccountService extends ChangeNotifier {
         clientId: defaultTargetPlatform == TargetPlatform.iOS
             ? DefaultFirebaseOptions.ios.iosClientId
             : null,
+        serverClientId: defaultTargetPlatform == TargetPlatform.android
+            ? DefaultFirebaseOptions.googleWebClientId
+            : null,
       );
 
   Future<UserCredential?> _signInWith(AccountProvider provider) async {

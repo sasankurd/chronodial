@@ -95,3 +95,5 @@ The iOS project lives in `ios/` (bundle ID `com.sasankurd.chronodial`). **APP_ST
 
 - **iOS build check** compiles the iPhone app without signing.
 - **iOS release** signs it and uploads it to App Store Connect (needs the secrets in APP_STORE.md).
+
+**Google Play:** see **PLAY_STORE.md**. The Android project lives in `android/` (package `com.sasankurd.chronodial`). GitHub Actions has **Android build check**, plus **Android release**, which builds the signed `.aab` (needs the upload-key secrets).

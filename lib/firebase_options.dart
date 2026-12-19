@@ -14,6 +14,10 @@ abstract final class DefaultFirebaseOptions {
   /// Flip to true once the values below are real.
   static const bool isConfigured = false;
 
+  /// Web OAuth client ID (Firebase → Authentication → Google → Web SDK
+  /// configuration). Android needs it to get a Google ID token.
+  static const String googleWebClientId = 'REPLACE_WEB_CLIENT_ID';
+
   static FirebaseOptions? get currentPlatform {
     if (!isConfigured) return null;
     if (kIsWeb) return web;
