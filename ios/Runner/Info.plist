@@ -64,6 +64,13 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<!-- No custom encryption: skips the export-compliance question on every upload. -->
+	<!-- Required because the photo picker library is included (used by the Android photo widget). -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ChronoDial uses a photo you choose as the background of its photo clock.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ChronoDial can use a photo you take as the background of its photo clock.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ChronoDial does not record audio. This is only required by the photo picker library.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- Google Sign-In: CLIENT_ID and REVERSED_CLIENT_ID from GoogleService-Info.plist. -->
