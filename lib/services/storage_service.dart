@@ -24,6 +24,8 @@ class StorageService {
   static const _kHaptics = 'haptics_enabled';
   static const _kSounds = 'sounds_enabled';
   static const _kLastSync = 'last_sync_ms';
+  static const _kNumerals = 'widget_numerals';
+  static const _kCalendar = 'calendar';
   static const _kClockFace = 'clock_face';
   static const _kGameDifficulty = 'game_difficulty';
   static const _kGameTarget = 'game_target';
@@ -121,6 +123,14 @@ class StorageService {
 
   bool get soundsEnabled => _prefs.getBool(_kSounds) ?? true;
   Future<void> setSoundsEnabled(bool value) => _prefs.setBool(_kSounds, value);
+
+  /// "latin" or "arabic" digits for the home screen widgets.
+  String get widgetNumerals => _prefs.getString(_kNumerals) ?? 'latin';
+  Future<void> setWidgetNumerals(String value) => _prefs.setString(_kNumerals, value);
+
+  /// "gregorian" or "hijri" for dates in the app and widgets.
+  String get calendar => _prefs.getString(_kCalendar) ?? 'gregorian';
+  Future<void> setCalendar(String value) => _prefs.setString(_kCalendar, value);
 
   String? get clockFace => _prefs.getString(_kClockFace);
   Future<void> setClockFace(String value) => _prefs.setString(_kClockFace, value);

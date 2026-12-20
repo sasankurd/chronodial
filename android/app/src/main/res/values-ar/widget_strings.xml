@@ -1,0 +1,13 @@
+<resources>
+    <string name="widget_tank_label">تانك روماني</string>
+    <string name="widget_celestial_label">الخريطة السماوية</string>
+    <string name="widget_atlas_label">الأطلس</string>
+    <string name="widget_medina_label">المدينة</string>
+    <string name="widget_min_analog_label">عقارب بسيطة</string>
+    <string name="widget_min_digital_label">رقمي بسيط</string>
+    <string name="widget_dot_label">مصفوفة النقاط</string>
+    <string name="widget_hud_label">لوحة رياضية</string>
+    <string name="widget_red_label">البطاقة الحمراء</string>
+    <string name="widget_photo_label">ساعة الصورة</string>
+    <string name="widget_photo_hint">افتح ChronoDial ← الإعدادات ← الأدوات لاختيار صورة</string>
+</resources>

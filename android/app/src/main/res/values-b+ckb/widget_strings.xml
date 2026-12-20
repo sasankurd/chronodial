@@ -1,0 +1,13 @@
+<resources>
+    <string name="widget_tank_label">تانکی ڕۆمانی</string>
+    <string name="widget_celestial_label">نەخشەی ئاسمان</string>
+    <string name="widget_atlas_label">ئەتڵەس</string>
+    <string name="widget_medina_label">مەدینە</string>
+    <string name="widget_min_analog_label">عەقرەبی سادە</string>
+    <string name="widget_min_digital_label">دیجیتاڵی سادە</string>
+    <string name="widget_dot_label">خاڵەکان</string>
+    <string name="widget_hud_label">تەختەی وەرزشی</string>
+    <string name="widget_red_label">کارتی سوور</string>
+    <string name="widget_photo_label">کاتژمێری وێنە</string>
+    <string name="widget_photo_hint">ChronoDial بکەرەوە ← ڕێکخستنەکان ← ویجێتەکان بۆ هەڵبژاردنی وێنە</string>
+</resources>

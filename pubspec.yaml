@@ -33,6 +33,12 @@ dependencies:
   # Opens the privacy policy.
   url_launcher: ^6.3.0
 
+  # Photo Clock widget: pick a photo (Android Photo Picker, no permission needed).
+  image_picker: ^1.1.2
+
+  # Hijri (Umm al-Qura) dates.
+  hijri: ^3.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,0 +1,13 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+    <AnalogClock
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/dial_celestial"
+        android:hand_hour="@drawable/hand_celestial_hour"
+        android:hand_minute="@drawable/hand_celestial_minute"
+        android:hand_second="@drawable/hand_celestial_second"/>
+</FrameLayout>

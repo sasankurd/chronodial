@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'services/account_service.dart';
 import 'services/haptic_service.dart';
 import 'services/sound_service.dart';
+import 'services/widget_bridge.dart';
 import 'services/storage_service.dart';
 import 'theme/chrono_theme.dart';
 
@@ -22,6 +23,7 @@ Future<void> main() async {
   HapticService.enabled = storage.hapticsEnabled;
   SoundService.enabled = storage.soundsEnabled;
   SoundService.init(); // loads in the background; no need to wait
+  WidgetBridge.setPrefs(numerals: storage.widgetNumerals, calendar: storage.calendar);
 
   // Optional sign-in + backup. Stays offline until Firebase is configured.
   final account = AccountService(storage);

@@ -1,0 +1,23 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+    <AnalogClock
+        android:id="@+id/clock_en"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/dial_min_en"
+        android:hand_hour="@drawable/hand_min_hour"
+        android:hand_minute="@drawable/hand_min_minute"
+        android:hand_second="@drawable/hand_min_second"/>
+    <AnalogClock
+        android:id="@+id/clock_ar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:dial="@drawable/dial_min_ar"
+        android:hand_hour="@drawable/hand_min_hour"
+        android:hand_minute="@drawable/hand_min_minute"
+        android:hand_second="@drawable/hand_min_second"/>
+</FrameLayout>

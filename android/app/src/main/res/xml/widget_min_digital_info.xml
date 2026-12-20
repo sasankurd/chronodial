@@ -1,0 +1,13 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_min_digital_desc"
+    android:initialLayout="@layout/widget_min_digital"
+    android:minWidth="171dp"
+    android:minHeight="114dp"
+    android:minResizeWidth="80dp"
+    android:minResizeHeight="60dp"
+    android:previewImage="@drawable/preview_min_digital"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="3"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"/>

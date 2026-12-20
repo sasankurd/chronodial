@@ -1,0 +1,23 @@
+<resources>
+    <string name="widget_tank_label">Roman Tank</string>
+    <string name="widget_tank_desc">Rectangular silver dial with large Roman numerals</string>
+    <string name="widget_celestial_label">Celestial</string>
+    <string name="widget_celestial_desc">Star chart dial</string>
+    <string name="widget_atlas_label">Atlas</string>
+    <string name="widget_atlas_desc">Antique parchment dial with a twin-hemisphere grid</string>
+    <string name="widget_medina_label">Medina</string>
+    <string name="widget_medina_desc">Square steel dial with Eastern Arabic numerals</string>
+    <string name="widget_min_analog_label">Minimal Analog</string>
+    <string name="widget_min_analog_desc">Clean dark dial with Arabic or English numerals</string>
+    <string name="widget_min_digital_label">Minimal Digital</string>
+    <string name="widget_min_digital_desc">Thin digital time with the date</string>
+    <string name="widget_dot_label">Dot Matrix</string>
+    <string name="widget_dot_desc">Glowing LED dot-matrix clock</string>
+    <string name="widget_hud_label">Sport HUD</string>
+    <string name="widget_hud_desc">Dense watch-style face with date, week and days</string>
+    <string name="widget_red_label">Red Card</string>
+    <string name="widget_red_desc">Red card with an analog clock and the date</string>
+    <string name="widget_photo_label">Photo Clock</string>
+    <string name="widget_photo_desc">Your own photo with the time on top</string>
+    <string name="widget_photo_hint">Open ChronoDial → Settings → Widgets to choose a photo</string>
+</resources>

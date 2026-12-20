@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../l10n/hijri_format.dart';
 import '../l10n/l10n.dart';
 import '../models/clock_face.dart';
 import '../models/hardware_skin.dart';
@@ -1259,7 +1260,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 opacity: _clockDim ? 0.4 : 0.9,
                 duration: const Duration(milliseconds: 600),
                 child: Text(
-                  '${days[now.weekday - 1]}  ${now.day}  ${months[now.month - 1]}',
+                  widget.storage.calendar == 'hijri'
+                      ? '${days[now.weekday - 1]}  ${hijriDate(now)}'
+                      : '${days[now.weekday - 1]}  ${now.day}  ${months[now.month - 1]}',
                   style: ChronoType.caption,
                 ),
               ),
